@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CarbyDay｜产品功能规格</title>
+  <style>
+    :root{--ink:#172334;--muted:#718094;--line:#d8e8ec;--bg:#e4faff;--carb:#f05a3f;--fat:#28a98b}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);line-height:1.75}.page{max-width:920px;margin:auto;padding:54px 24px 90px}.eyebrow{color:var(--carb);font-size:12px;font-weight:700;letter-spacing:.12em}.intro{padding:30px;border-radius:24px;background:linear-gradient(135deg,#f05a3f,#ff9a24);color:#fff}.intro h1{font-size:36px;letter-spacing:-.08em;line-height:1.1;margin:9px 0}.intro p{max-width:650px;margin:0}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}.meta span,.pill{font-size:12px;padding:5px 9px;border-radius:99px;background:#ffffff28}.toc,.card{border:1px solid var(--line);background:#fff;border-radius:18px;padding:20px 22px;margin:22px 0}.toc a{color:#526478;text-decoration:none;margin-right:18px;font-size:13px}h2{margin:44px 0 13px;font-size:23px;letter-spacing:-.05em}h3{margin:26px 0 8px;font-size:16px}p{margin:9px 0;color:#43566b}ul,ol{padding-left:22px;color:#43566b}li+li{margin-top:5px}.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.layer{padding:15px;border-radius:14px;background:#fff;border:1px solid var(--line)}.layer b{display:block;font-size:14px}.layer small{color:var(--muted);display:block;margin-top:5px;line-height:1.55}table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}th,td{text-align:left;padding:11px;border-bottom:1px solid #e8f0f1;vertical-align:top}th{background:#f1fbfc;font-size:12px}tr:last-child td{border:0}.notice{border-left:3px solid var(--fat);padding:10px 13px;background:#f1fbfc;color:#526478;font-size:13px}.todo{border-left-color:#ff9a24;background:#fff8e9}@media(max-width:650px){.page{padding:26px 16px 60px}.intro{padding:24px}.intro h1{font-size:29px}.layers{grid-template-columns:1fr}table{font-size:12px}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="intro"><div class="eyebrow" style="color:#fff">CARBYDAY · PRODUCT SPEC</div><h1>碳循环饮食与动态周计划</h1><p>帮助用户记录实际饮食，理解每日高/中/低碳目标，并在计划与现实发生偏差时，以可确认、可回溯的方式调整未来计划。</p><div class="meta"><span>阶段一：产品规划与设计</span><span>V2 整理稿</span><span>中文规格来源</span></div></section>
+    <nav class="toc"><a href="#model">产品模型</a><a href="#scope">范围</a><a href="#rules">目标计算</a><a href="#ia">信息架构</a><a href="#acceptance">验收标准</a></nav>
+
+    <h2 id="model">1. 产品模型</h2>
+    <p>CarbyDay 采用三层模型，避免实际执行覆盖教练安排，也避免一次当天变更直接改写未来计划。</p>
+    <div class="layers"><div class="layer"><b>教练基准计划</b><small>一周训练/休息、碳日、默认宏量目标、计划食物与克数。保存为版本，始终可查看。</small></div><div class="layer"><b>用户实际执行</b><small>按时间记录真实饮食；可记录未训练、低能量、生理期、聚餐与临时加练等事件。</small></div><div class="layer"><b>动态调整方案</b><small>根据当天变化预测未来影响；用户确认后生成新版本，不覆盖基准计划。</small></div></div>
+
+    <h2 id="scope">2. 首期目标与边界</h2>
+    <div class="card"><h3>首期包含</h3><ul><li>身高、体重与宏量规则设置；高/中/低碳日的周循环安排。</li><li>今日目标、实际饮食记录、手动营养素与按食材记录。</li><li>预设食物、自定义食物、每日历史详情。</li><li>计划与实际发生偏差时的调整预览、策略选择与版本留痕。</li></ul><h3>首期不包含</h3><ul><li>训练记录、体重趋势、周报、社交、硬件同步、外卖与食谱推荐。</li><li>医疗诊断、减脂处方或针对特殊人群的营养建议。</li></ul></div>
+
+    <h2 id="rules">3. 设置与目标计算</h2>
+    <p>首次设置仅要求身高与体重。蛋白质、每日热量、低/中/高碳水倍数均可调整；结果仅作为记录起点，用户可按个人专业建议调整。</p>
+    <table><thead><tr><th>项目</th><th>默认规则</th><th>计算/展示</th></tr></thead><tbody><tr><td>蛋白质</td><td>1.6 g/kg</td><td>体重 × 蛋白倍数；三种碳日固定。</td></tr><tr><td>每日热量</td><td>30 kcal/kg</td><td>体重 × 热量倍数；三种碳日固定。</td></tr><tr><td>碳水</td><td>低/中/高：2/3/4 g/kg</td><td>按当天碳日计算。</td></tr><tr><td>脂肪</td><td>不单独设置倍数</td><td>(每日热量 − 蛋白×4 − 碳水×4) ÷ 9。</td></tr></tbody></table>
+    <div class="notice">目标克数取整显示；记录值保留 1 位小数；热量取整。如果反算脂肪小于 0，必须阻止保存并提示用户降低碳水或提高每日热量。</div>
+
+    <h2>4. 关键任务</h2>
+    <h3>4.1 首次设置</h3><ol><li>输入身高、体重，查看并调整默认宏量规则与三种碳日目标。</li><li>安排周一至周日的高/中/低碳日；推荐初始方案为低、高、中、低、高、中、低。</li><li>在预览页确认三种目标与周安排，生成首周计划，进入今日页。</li></ol>
+    <h3>4.2 今日执行与饮食记录</h3><ul><li>今日页同时展示“应该怎么吃”和“实际已记录什么”。</li><li>实际饮食只按时间排序，不要求或展示早餐、午餐、晚餐、加餐标签。</li><li>手动记录输入碳水、蛋白、脂肪后自动换算热量与时间；按食材记录以每 100g 营养数据换算。</li></ul>
+    <h3>4.3 调整今日类型与动态计划</h3><ol><li>用户在今日计划卡内选择调整原因和新的碳日类型；不提供当天原本类型作为候选项。</li><li>系统展示今日前后、已完成/剩余周预算、未来日期前后差异。</li><li>用户选择重新分配剩余周预算、交换碳日或只改今天不补偿。</li><li>确认后才生成动态计划版本；基准计划、既有饮食条目和实际记录不被覆盖。</li></ol>
+    <div class="notice todo">聚餐或难以精确记录的场景默认提供温和模式：给出后续建议，不使用极端补偿表达。</div>
+
+    <h2 id="ia">5. 信息架构</h2>
+    <table><thead><tr><th>页面</th><th>用户看到什么</th><th>关键行为</th></tr></thead><tbody><tr><td>今日</td><td>当日计划、推荐饮食、宏量进度、按时间的实际记录</td><td>添加饮食记录、调整今日类型</td></tr><tr><td>计划</td><td>教练基准/动态版本、7 日安排、推荐饮食</td><td>切换版本、查看参数</td></tr><tr><td>历史</td><td>按日期倒序的实际执行、是否调整标记</td><td>进入当天饮食详情</td></tr><tr><td>我的</td><td>个人参数与食物库</td><td>修改参数、管理自定义食物</td></tr></tbody></table>
+
+    <h2 id="acceptance">6. 验收标准</h2>
+    <ol><li>用户可完成身体信息、宏量规则和 7 日循环设置，并在预览后生成首周计划。</li><li>切换当天碳日后，碳水与脂肪目标及本周对应日期同步变化；蛋白与已有饮食记录不变。</li><li>手动和食材记录都能计入当天宏量与热量，且不依赖餐次分类。</li><li>任何未来计划变更必须先展示差异并经确认；基准计划与动态版本可分别查看。</li><li>历史按每日实际记录展示，能查看当天饮食条目，并标注是否发生调整。</li></ol>
+  </main>
+</body>
+</html>
