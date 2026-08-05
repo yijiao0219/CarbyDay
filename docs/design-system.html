@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CarbyDay｜视觉设计系统 V0.2</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">body { max-width: 920px; margin: 0 auto; padding: 52px 28px 80px; background: #e4faff; color: #172334; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; line-height: 1.75; }
+h1 { font-size: 32px; letter-spacing: -.04em; margin: 0 0 30px; }
+h2 { font-size: 20px; margin: 42px 0 12px; padding-top: 8px; border-top: 1px solid #cfe4e8; }
+p, li { font-size: 15px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; background: #fff; border: 1px solid #d8e8ec; border-radius: 14px; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e8f0f2; }
+th { background: #f3fbfc; font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+code { padding: 2px 6px; border-radius: 5px; background: #edf5f6; color: #172334; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+ul { padding-left: 23px; }
+.prototype { margin-top: 52px; padding-top: 10px; border-top: 1px solid #cfe4e8; }
+.prototype h2 { border: 0; margin-top: 26px; }
+.prototype iframe { width: 100%; height: 760px; border: 0; border-radius: 18px; background: #e4faff; }
+@media (max-width: 600px) { body { padding: 32px 16px 48px; } h1 { font-size: 27px; } table { font-size: 13px; } th, td { padding: 9px; } .prototype iframe { height: 790px; } }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">CarbyDay｜视觉设计系统 V0.2</h1>
+</header>
+<h1 id="carbyday视觉设计系统-v0.2">CarbyDay｜视觉设计系统 V0.2</h1>
+<h2 id="品牌基调">品牌基调</h2>
+<p>轻快、清透、数据友好。以“热力图式的能量变化”表达碳循环：有活力、不甜腻，避免常见健康
+App 的柔粉、紫色与大面积低对比疗愈渐变。</p>
+<h2 id="色彩">色彩</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>色值</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>页面背景</td>
+<td><code>#E4FAFF</code></td>
+<td>大面积冰蓝，保持轻透</td>
+</tr>
+<tr>
+<td>主文字/导航</td>
+<td><code>#172334</code></td>
+<td>标题、关键数字、图标</td>
+</tr>
+<tr>
+<td>次级文字</td>
+<td><code>#718094</code></td>
+<td>日期、说明、辅助数据</td>
+</tr>
+<tr>
+<td>卡片</td>
+<td><code>#FFFFFF</code></td>
+<td>信息容器</td>
+</tr>
+<tr>
+<td>边线</td>
+<td><code>#D8E8EC</code></td>
+<td>卡片与模块边界</td>
+</tr>
+<tr>
+<td>高碳日渐变</td>
+<td><code>#F05A3F → #FF8A24</code></td>
+<td>活力红到橙，表达高碳与高能量</td>
+</tr>
+<tr>
+<td>中碳日渐变</td>
+<td><code>#FF8A24 → #FFD43B</code></td>
+<td>橙到亮黄，表达均衡过渡</td>
+</tr>
+<tr>
+<td>低碳日渐变</td>
+<td><code>#FFD43B → #2FC47A</code></td>
+<td>亮黄到绿，表达较低碳水占比</td>
+</tr>
+<tr>
+<td>碳水</td>
+<td><code>#F05A3F</code></td>
+<td>碳水数据、添加记录、进度</td>
+</tr>
+<tr>
+<td>蛋白</td>
+<td><code>#5168B4</code></td>
+<td>蛋白质数据与进度</td>
+</tr>
+<tr>
+<td>脂肪（青玉色）</td>
+<td><code>#28A98B</code></td>
+<td>脂肪数据与进度</td>
+</tr>
+</tbody>
+</table>
+<p>碳循环日与三大营养素采用两层色彩逻辑：碳日卡片使用连续的红→橙→黄→绿热力图渐变，表达碳水比例的变化；营养素保持固定识别色，避免在数据阅读中随碳日切换而失去一致性。</p>
+<h2 id="字体与层级">字体与层级</h2>
+<ul>
+<li>标题：中文系统无衬线；500 字重；用于页面名和碳日类型。</li>
+<li>数字：同一字体的等宽数字优先；用于克数、热量、时间。</li>
+<li>正文：400 字重；保证食物名称、时间与目标值快速扫读。</li>
+<li>不使用装饰性大字、全屏营销标语或手写字体。</li>
+</ul>
+<h2 id="布局与组件">布局与组件</h2>
+<ul>
+<li>采用 8pt 间距系统：8 / 16 / 24 / 32。</li>
+<li>卡片圆角 12–16px；不使用厚重投影，以浅边线区分层级。</li>
+<li>今日类型使用高饱和但清透的渐变卡片：高碳红→橙、中碳橙→黄、低碳黄→绿；文字统一使用白色，渐变不延展到整页背景。</li>
+<li>三大营养素组件统一为：名称、已摄入/目标、单色进度条。</li>
+<li>食物记录一律按时间排序，格式为“时间 + 食物名称 +
+营养摘要”；不显示早餐、午餐、晚餐标签。</li>
+<li>主按钮使用碳水活力红；同一视图只保留一个主操作。</li>
+</ul>
+<h2 id="状态样式">状态样式</h2>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>表达</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高碳</td>
+<td><code>#F05A3F → #FF8A24</code> 渐变卡片，更新碳水与脂肪目标</td>
+</tr>
+<tr>
+<td>中碳</td>
+<td><code>#FF8A24 → #FFD43B</code> 渐变卡片，更新碳水与脂肪目标</td>
+</tr>
+<tr>
+<td>低碳</td>
+<td><code>#FFD43B → #2FC47A</code> 渐变卡片，更新碳水与脂肪目标</td>
+</tr>
+<tr>
+<td>达成目标</td>
+<td>使用对应营养素主题色填满进度条</td>
+</tr>
+<tr>
+<td>超过目标</td>
+<td>保留主题色，补充“已超出 Xg”文字</td>
+</tr>
+<tr>
+<td>空记录</td>
+<td>冰蓝背景 + 活力红“添加记录”按钮</td>
+</tr>
+<tr>
+<td>保存成功</td>
+<td>顶部短提示“已记录”，不打断浏览</td>
+</tr>
+<tr>
+<td>删除确认</td>
+<td>白色弹层 + 深色文字 + 活力红危险确认按钮</td>
+</tr>
+</tbody>
+</table>
+<h2 id="首张高保真基准">首张高保真基准</h2>
+<p>“今日页”采用热力图渐变碳日卡、冰蓝背景、白色数据卡与固定营养主题色；其余页面沿用同一背景、导航、按钮与进度组件规则。</p>
+<section class="prototype">
+  <h2>原型预览</h2>
+  <iframe role="img" src="design-prototype.html" title="CarbyDay 今日页原型预览"></iframe>
+</section>
+</body>
+</html>

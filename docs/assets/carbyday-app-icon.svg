@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">碳寻 App 图标</title>
+  <desc id="desc">三条红橙绿的错位色块表示高、中、低碳日的循环切换。</desc>
+  <rect width="512" height="512" rx="122" fill="#FFFFFF"/>
+  <rect x="58" y="82" width="279" height="112" rx="56" fill="#F05A3F"/>
+  <rect x="176" y="200" width="279" height="112" rx="56" fill="#FF9A24"/>
+  <rect x="58" y="318" width="279" height="112" rx="56" fill="#28A98B"/>
+  <path d="M337 138h65m0 0-30-30m30 30-30 30M176 374h-65m0 0 30-30m-30 30 30 30" fill="none" stroke="#172334" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

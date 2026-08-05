@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" role="img" aria-labelledby="title desc">
+  <title id="title">碳寻 CarbyDay 横向标识</title>
+  <desc id="desc">无外框的三条色块图标与中英文并列的碳寻品牌字标。</desc>
+  <g transform="translate(20 20)">
+    <rect x="28" y="38" width="120" height="48" rx="24" fill="#F05A3F"/>
+    <rect x="78" y="86" width="120" height="48" rx="24" fill="#FF9A24"/>
+    <rect x="28" y="134" width="120" height="48" rx="24" fill="#28A98B"/>
+    <path d="M148 62h28m0 0-13-13m13 13-13 13M78 158H50m0 0 13-13m-13 13 13 13" fill="none" stroke="#172334" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="285" y="155" fill="#172334" font-family="Smiley Sans, SmileySans, Noto Sans SC, Source Han Sans SC, sans-serif" font-size="122" font-weight="600" letter-spacing="-10">碳寻</text>
+  <path d="M590 71v112" stroke="#CBDADD" stroke-width="3"/>
+  <text x="635" y="153" fill="#45596D" font-family="Source Han Sans, Noto Sans, Arial, sans-serif" font-size="74" font-weight="600" letter-spacing="1">CarbyDay</text>
+</svg>
