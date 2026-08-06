@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>碳寻 CarbyDay · 组件与数据交付说明</title>
+  <style>
+    :root{--ink:#20251f;--muted:#667064;--line:#dce5dc;--paper:#f8faf7;--apple:#a8d240;--mint:#c9eee9;--pale:#ecf5ce;--sun:#ffcb6e;--teal:#28766d;--danger:#c96357}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(circle at 6% 0,#c9eee99e,transparent 27%),radial-gradient(circle at 95% 8%,#ecf5ceb9,transparent 27%),var(--paper);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}.page{width:min(1160px,calc(100% - 36px));margin:auto;padding:34px 0 90px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px}.brand{display:flex;align-items:center;gap:10px;font-weight:750}.brand img{width:34px}.version{font-size:12px;color:var(--muted)}.hero{padding:48px;border:1px solid #fff;border-radius:36px;background:linear-gradient(140deg,#fffffff0,#edf8f3e8);box-shadow:0 24px 70px #29463713}.kicker{color:#688133;font-size:11px;font-weight:800;letter-spacing:.16em}.hero h1{margin:14px 0 15px;font-size:clamp(40px,6vw,70px);line-height:1;letter-spacing:-.07em}.hero p{max-width:760px;margin:0;color:var(--muted);font-size:14px;line-height:1.8}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:23px}.meta span{padding:8px 11px;border:1px solid #fff;border-radius:999px;background:#ffffffa3;font-size:11px}section{margin-top:56px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:18px}.section-head h2{margin:0;font-size:32px;letter-spacing:-.05em}.section-head p{max-width:580px;margin:0;color:var(--muted);font-size:12px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{padding:20px;border:1px solid #fff;border-radius:22px;background:#ffffffc3}.card h3{margin:0 0 10px;font-size:16px}.card p,.card li{color:var(--muted);font-size:12px;line-height:1.75}.card ul{margin:0;padding-left:18px}.token-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.token{padding:15px;border:1px solid var(--line);border-radius:16px;background:#fff}.token b{display:block;font-size:12px}.token code{display:block;margin-top:6px;color:#5f762d;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}.swatch{width:100%;height:38px;margin-bottom:10px;border-radius:10px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:20px;background:#ffffffc7}table{width:100%;border-collapse:collapse;min-width:780px;font-size:12px}th,td{padding:13px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.6}th{background:#f0f7f2;color:#53625a;font-size:10px;letter-spacing:.04em}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}code{padding:2px 5px;border-radius:5px;background:#edf4e4;color:#526b20;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.step{position:relative;padding:15px;border:1px solid #fff;border-radius:17px;background:#fff;font-size:11px;line-height:1.55}.step:not(:last-child):after{content:"›";position:absolute;right:-8px;top:50%;z-index:2;transform:translateY(-50%);color:#8b9a90;font-size:18px}.step b{display:block;margin-bottom:5px}.notice{padding:18px 20px;border:1px solid #fff;border-left:4px solid var(--apple);border-radius:17px;background:#ffffffc5;color:var(--muted);font-size:12px;line-height:1.75}.danger{border-left-color:var(--danger)}.links{display:flex;gap:9px;flex-wrap:wrap}.links a{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:11px;text-decoration:none}.foot{margin-top:50px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.7}@media(max-width:800px){.page{width:min(100% - 24px,620px);padding-top:18px}.version{display:none}.hero{padding:30px 24px}.hero h1{font-size:43px}.section-head{display:block}.section-head p{margin-top:8px}.grid,.token-grid{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr}.step:after{display:none}}@media(max-width:480px){.grid,.token-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body><main class="page">
+  <header class="topbar"><div class="brand"><img src="assets/carbyday-logo-mark-v1.svg" alt="">碳寻 · CarbyDay</div><div class="version">开发交付说明 V1.0 · 2026.08</div></header>
+  <section class="hero"><div class="kicker">COMPONENT & DATA HANDOFF</div><h1>从设计状态到<br>可实现的系统规则</h1><p>本文件将 P0 原型中的视觉 Token、组件职责、数据实体和同步关系映射为开发可直接讨论的结构。它不指定技术框架或后端实现，只固定已经通过设计验证的行为边界。</p><div class="meta"><span>逻辑宽度：375–430px</span><span>基准画板：390 × 844px</span><span>最小触控区：44 × 44px</span><span>状态不可只依赖颜色</span></div></section>
+
+  <section><div class="section-head"><h2>01 · 核心 Design Token</h2><p>Token 名称可映射到 CSS Variables、微信小程序样式变量或原生主题系统；数值是当前设计基线。</p></div>
+    <div class="token-grid">
+      <div class="token"><div class="swatch" style="background:#20251f"></div><b>正文石墨</b><code>color.ink = #20251F</code></div><div class="token"><div class="swatch" style="background:#667064"></div><b>辅助文字</b><code>color.muted = #667064</code></div><div class="token"><div class="swatch" style="background:#A8D240"></div><b>品牌与主操作</b><code>color.apple = #A8D240</code></div><div class="token"><div class="swatch" style="background:#C9EEE9"></div><b>冷薄荷</b><code>color.mint = #C9EEE9</code></div>
+      <div class="token"><div class="swatch" style="background:#FFCB6E"></div><b>高碳语义</b><code>day.high = #FFCB6E</code></div><div class="token"><div class="swatch" style="background:#ECF5CE"></div><b>中碳语义</b><code>day.mid = #ECF5CE</code></div><div class="token"><div class="swatch" style="background:#C9EEE9"></div><b>低碳语义</b><code>day.low = #C9EEE9</code></div><div class="token"><div class="swatch" style="background:#C96357"></div><b>删除与错误</b><code>color.danger = #C96357</code></div>
+      <div class="token"><b>间距阶梯</b><code>4 / 8 / 12 / 16 / 20 / 24px</code></div><div class="token"><b>圆角阶梯</b><code>10 / 14 / 20 / 22px</code></div><div class="token"><b>通用触控尺寸</b><code>min-height = 44px</code></div><div class="token"><b>内容画布</b><code>phone = 390px<br>padding-x = 16px</code></div>
+      <div class="token"><b>弹层操作按钮</b><code>height = 52px<br>radius = 14px</code></div><div class="token"><b>按钮文字</b><code>14px / 700<br>line-height = 1.2</code></div><div class="token"><b>按钮内容与间距</b><code>padding-x = 16px<br>stack-gap = 10px</code></div><div class="token"><b>按钮层级</b><code>primary / danger / tertiary</code></div>
+    </div>
+  </section>
+
+  <section><div class="section-head"><h2>02 · 组件清单</h2><p>组件的输入、状态与输出应保持单一职责；跨页面同步由领域事件触发，不由页面间直接改 DOM。</p></div>
+    <div class="table-wrap"><table><thead><tr><th>组件</th><th>核心输入</th><th>主要状态</th><th>用户事件</th><th>输出／同步</th></tr></thead><tbody>
+      <tr><td><code>DayTypeCard</code></td><td>日期、碳日类型、说明</td><td>high / mid / low</td><td>请求调整类型</td><td>打开调整流程；背景与文字由类型映射</td></tr>
+      <tr><td><code>NutritionProgress</code></td><td>已摄入、目标、类别</td><td>normal / exceeded</td><td>无</td><td>超出时输出“已超出 Xg”并切换错误语义</td></tr>
+      <tr><td><code>FoodRecordList</code></td><td>当天记录快照</td><td>empty / populated</td><td>新增、编辑、删除</td><td>更新今日合计、热量、历史摘要</td></tr>
+      <tr><td><code>RecordEditor</code></td><td>手动营养素或食物快照</td><td>pristine / dirty / invalid / saving</td><td>输入、保存、取消</td><td>保存记录；未保存离开需确认</td></tr>
+      <tr><td><code>ActionButtonGroup</code></td><td>操作文案、语义层级、禁用／加载状态</td><td>primary / danger / tertiary / disabled / loading</td><td>点击、键盘确认</td><td>弹层底部按钮统一为 52px 高、14px 圆角、14px/700 字体、16px 水平内边距与 10px 垂直间距</td></tr>
+      <tr><td><code>PlanAdjustmentFlow</code></td><td>当前类型、原因、实际摄入、周计划</td><td>reason / type / preview / strategy / confirmed</td><td>选择、返回、确认</td><td>生成动态版本，不覆盖基准与实际记录</td></tr>
+      <tr><td><code>WeekSchedule</code></td><td>7 日碳日、活动标签与每日宏量目标</td><td>base / dynamic / editing</td><td>点击日期循环切换类型</td><td>输出完整周安排、类型计数及每日碳水／蛋白质／脂肪目标</td></tr>
+      <tr><td><code>MacroRuleForm</code></td><td>体重、碳水／蛋白质／脂肪基准倍数</td><td>valid / invalid / dirty</td><td>实时输入、保存、恢复默认</td><td>只重算未来目标；历史保持快照</td></tr>
+      <tr><td><code>CustomFoodLibrary</code></td><td>自定义食物数组</td><td>empty / populated</td><td>新增、编辑、删除</td><td>未来记录使用新值；历史不变</td></tr>
+      <tr><td><code>FeedbackLayer</code></td><td>反馈类型和文案</td><td>toast / confirm / loading / failed / offline</td><td>撤销、重试、取消</td><td>保留输入，恢复焦点，发布操作结果</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section><div class="section-head"><h2>03 · 核心数据实体</h2><p>字段名称为建议语义，不绑定数据库命名。所有历史数据必须保存当时的目标与营养快照。</p></div>
+    <div class="grid">
+      <article class="card"><h3>FoodRecord</h3><ul><li><code>id</code>、<code>recordedAt</code></li><li><code>displayName</code>、<code>source</code></li><li><code>carbG</code>、<code>proteinG</code>、<code>fatG</code></li><li><code>kcal</code></li><li><code>foodSnapshot?</code></li></ul></article>
+      <article class="card"><h3>DayPlan</h3><ul><li><code>date</code>、<code>dayType</code></li><li><code>macroTargets</code></li><li><code>activityLabel?</code></li><li><code>sourceVersionId</code></li><li><code>adjustmentId?</code></li></ul></article>
+      <article class="card"><h3>PlanVersion</h3><ul><li><code>id</code>、<code>kind</code></li><li><code>createdAt</code></li><li><code>reason</code>、<code>strategy</code></li><li><code>weekScheduleSnapshot</code></li><li><code>isActive</code></li></ul></article>
+      <article class="card"><h3>MacroRule</h3><ul><li><code>weightKg</code></li><li><code>carbPerKg</code></li><li><code>proteinPerKg</code></li><li><code>fatPerKg</code></li><li><code>carbShare.high/mid/low = 50/35/15%</code></li><li><code>fatShare.high/mid/low = 15/35/50%</code></li><li><code>effectiveFrom</code></li></ul></article>
+      <article class="card"><h3>CustomFood</h3><ul><li><code>id</code>、<code>name</code></li><li><code>per100gMacros</code></li><li><code>calculatedKcal</code></li><li><code>updatedAt</code></li><li><code>deletedAt?</code></li></ul></article>
+      <article class="card"><h3>DailyActualSummary</h3><ul><li><code>date</code></li><li><code>recordCount</code></li><li><code>actualMacros</code>、<code>actualKcal</code></li><li><code>targetSnapshot</code></li><li><code>adjustmentStatus</code></li></ul></article>
+    </div>
+  </section>
+
+  <section><div class="section-head"><h2>04 · 关键状态机</h2><p>任何影响未来计划的动作必须经过预览与确认；任何实际记录变化只更新实际汇总，不直接修改计划版本。</p></div>
+    <div class="flow"><div class="step"><b>选择非当前类型</b>候选随当前类型过滤</div><div class="step"><b>填写调整原因</b>只提供自定义文字输入</div><div class="step"><b>预览预算差异</b>展示周预算与受影响日期</div><div class="step"><b>选择调整策略</b>重分配、交换或温和模式</div><div class="step"><b>确认生成版本</b>创建动态版本并同步展示</div></div>
+    <div class="notice" style="margin-top:14px">不变量：教练基准版本不可覆盖；既有饮食记录不可改写；蛋白质目标保持固定；确认前不改变未来计划。</div>
+  </section>
+
+  <section><div class="section-head"><h2>05 · 事件与同步矩阵</h2><p>开发实现时建议围绕领域事件更新多个读取模型，避免每个页面单独维护不一致的派生数据。</p></div>
+    <div class="table-wrap"><table><thead><tr><th>领域事件</th><th>今日页</th><th>计划页</th><th>历史页</th><th>我的</th></tr></thead><tbody>
+      <tr><td><code>record.saved</code></td><td>更新记录、宏量与热量进度</td><td>不改变计划</td><td>更新当天摘要和详情</td><td>不变</td></tr>
+      <tr><td><code>record.deleted</code></td><td>移除条目并重算；提供撤销</td><td>不改变计划</td><td>同步当天快照</td><td>不变</td></tr>
+      <tr><td><code>dayType.adjusted</code></td><td>更新类型、背景和目标；实际记录不变</td><td>生成／激活动态版本</td><td>标记已调整并记录原因</td><td>不变</td></tr>
+      <tr><td><code>macroRule.updated</code></td><td>按生效日期更新未来目标</td><td>重新计算未来计划</td><td>历史目标快照不变</td><td>更新当前规则</td></tr>
+      <tr><td><code>customFood.updated</code></td><td>之后选择使用新值</td><td>不变</td><td>历史食物快照不变</td><td>更新食物库</td></tr>
+      <tr><td><code>customFood.deleted</code></td><td>之后不可再选</td><td>不变</td><td>历史条目仍可读</td><td>从可用列表移除</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section><div class="section-head"><h2>06 · 表单与反馈规则</h2><p>输入失败不能清空内容；危险操作需要二次确认；成功反馈不打断当前浏览。</p></div>
+    <div class="grid">
+      <article class="card"><h3>校验</h3><p>必填和范围错误就地显示；高、中、低碳日任一类型为 0 天时阻止生成计划。每日热量由当天三大营养素换算。</p></article>
+      <article class="card"><h3>未保存</h3><p>输入变化后进入 dirty 状态。关闭弹层、返回或切换页面时提示“放弃本次修改？”。</p></article>
+      <article class="card"><h3>删除</h3><p>记录与自定义食物删除必须二次确认。记录删除后提供 4.5 秒撤销入口。</p></article>
+      <article class="card"><h3>网络失败</h3><p>保存失败时保留全部输入，显示顶部状态条和重试入口；不得伪装为成功。</p></article>
+      <article class="card"><h3>加载</h3><p>短时加载使用骨架；失败后说明本地数据未丢失，并提供重新加载和稍后再试。</p></article>
+      <article class="card"><h3>无障碍</h3><p>触控区至少 44px；弹层使用 dialog 语义、焦点进入与返回、Esc 关闭及键盘焦点循环。</p></article>
+      <article class="card"><h3>按钮验收</h3><p>同一弹层操作组的主操作、危险操作和取消操作必须保持 52px 高、14px 圆角、14px/700 字体、16px 水平内边距和 10px 间距；语义差异只通过颜色、边框和背景表达。</p></article>
+    </div>
+  </section>
+
+  <section><div class="section-head"><h2>07 · 开发验收入口</h2><p>以下文档共同构成当前阶段交付，优先级按产品规则、交互规格、原型行为、视觉规范排列。</p></div><div class="links"><a href="product-spec.html">产品功能规格</a><a href="interaction-spec.html">交互规格</a><a href="carbyday-v2-prototype.html">P0 可交互原型</a><a href="design-system.html">视觉设计系统</a><a href="image-asset-spec.html">图片物料规范</a><a href="design-completion-checklist.html">设计完成度清单</a></div></section>
+  <p class="foot">本文件属于阶段一设计交付，不代表已经选择技术栈、数据库或发布平台。进入开发阶段后，应在不改变这些产品不变量的前提下补充接口、持久化、鉴权和测试方案。</p>
+</main></body></html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>碳寻 CarbyDay · 移动端图片物料规范</title>
+  <style>
+    :root{
+      --ink:#18231f;--muted:#66736d;--line:#dce9e4;--paper:#f7faf7;
+      --apple:#a8d240;--mint:#c9eee9;--pale:#ecf5ce;--sun:#ffb23f;
+      --high:#ffcb6e;--mid:#ddec9c;--low:#bfe9e4;--teal:#28766d;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background:radial-gradient(circle at 4% 0,#c9eee988,transparent 24%),radial-gradient(circle at 96% 5%,#ecf5ceb8,transparent 24%),var(--paper);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    .page{width:min(1180px,calc(100% - 36px));margin:auto;padding:34px 0 90px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:52px}
+    .brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:750;letter-spacing:-.03em}.brand img{width:34px;height:34px}.version{font-size:12px;color:var(--muted)}
+    .hero{position:relative;overflow:hidden;padding:54px;border:1px solid #fff;border-radius:38px;background:linear-gradient(135deg,#fffffff2,#effbf7e8);box-shadow:0 24px 70px #29463713}.hero:after{content:"";position:absolute;width:410px;height:410px;right:-180px;bottom:-280px;border:74px solid #a8d24042;border-left-color:#c9eee966;border-top-color:#ecf5ce99;border-radius:50%}
+    .kicker{font-size:12px;color:#6f8e43;font-weight:750;letter-spacing:.16em}.hero h1{max-width:760px;margin:16px 0 18px;font-size:clamp(40px,6vw,74px);line-height:.98;letter-spacing:-.075em}.hero p{max-width:720px;margin:0;color:var(--muted);font-size:15px;line-height:1.8}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}.summary div{padding:16px 18px;border:1px solid #fff;border-radius:18px;background:#ffffffa3;backdrop-filter:blur(12px)}.summary b{display:block;font-size:22px}.summary span{font-size:12px;color:var(--muted)}
+    section{margin-top:62px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:20px}.section-head h2{margin:0;font-size:34px;letter-spacing:-.055em}.section-head p{max-width:560px;margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+    .notice{padding:19px 22px;border:1px solid #fff;border-left:4px solid var(--apple);border-radius:18px;background:#ffffffc4;line-height:1.75}.notice strong{color:#607b24}.notice code,.token{padding:2px 6px;border-radius:6px;background:#eef5e4;color:#4e6622;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:#ffffffc9;font-size:13px}th,td{padding:15px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.6}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}th{background:#f1f8f3;color:#53625a;font-size:11px;letter-spacing:.04em}td small{display:block;color:var(--muted);margin-top:3px}.priority{display:inline-flex;padding:3px 7px;border-radius:999px;background:#ecf5ce;color:#617627;font-size:10px;font-weight:700}.optional{background:#eef6f6;color:#46716d}.no{background:#f1f2f1;color:#767d78}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.asset-card{overflow:hidden;border:1px solid #fff;border-radius:24px;background:#fff;box-shadow:0 12px 34px #2946370d}.asset-card img{display:block;width:100%;aspect-ratio:3.44/1;object-fit:cover;object-position:right center}.asset-meta{padding:15px 17px}.asset-meta b{display:block;font-size:14px}.asset-meta p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.55}.warn{color:#a4681d!important}
+    .spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.spec{padding:22px;border:1px solid #fff;border-radius:24px;background:#ffffffbc}.spec h3{margin:0 0 12px;font-size:18px}.spec ul{margin:0;padding-left:19px;color:var(--muted);font-size:13px;line-height:1.8}.spec b{color:var(--ink)}
+    .safe-demo{position:relative;aspect-ratio:3.44/1;overflow:hidden;border-radius:24px;background:linear-gradient(135deg,#fff,#fff8eb 58%,#ffcb6e99);box-shadow:inset 0 0 0 1px #fff}.safe-demo:after{content:"";position:absolute;width:48%;aspect-ratio:1;right:-12%;bottom:-116%;border:54px solid #ffcb6eaa;border-left-color:#fff0cf;border-top-color:#ffe3b0;border-radius:50%}.text-safe,.action-safe{position:absolute;z-index:2;display:grid;place-items:center;border:1px dashed #517a72;border-radius:12px;background:#c9eee92e;color:#42655f;font-size:11px}.text-safe{left:5%;top:18%;width:55%;height:64%}.action-safe{right:4%;top:17%;width:21%;height:27%}.safe-labels{display:flex;gap:15px;margin-top:12px;color:var(--muted);font-size:11px}.safe-labels i{width:9px;height:9px;border-radius:3px;background:#c9eee9}.safe-labels i:last-of-type{background:#ffcb6e}
+    .checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.check{padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#fff;font-size:12px}.check:before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:9px;border-radius:50%;background:var(--apple);color:#fff;font-weight:800}
+    .file-rule{padding:22px;border-radius:22px;background:#172b28;color:#eaf6f2;font:12px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto}.file-rule span{color:#a8d240}.foot{margin-top:55px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.8}
+    @media(max-width:800px){.page{width:min(100% - 24px,620px);padding-top:18px}.topbar{margin-bottom:22px}.hero{padding:30px 24px;border-radius:28px}.hero h1{font-size:43px}.summary{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:9px}.cards,.spec-grid,.checklist{grid-template-columns:1fr}table{display:block;overflow-x:auto;white-space:nowrap}th,td{min-width:150px}.cards{gap:12px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="brand"><img src="assets/carbyday-logo-mark-v1.svg" alt="">碳寻 · CarbyDay</div>
+    <div class="version">移动端图片物料规范 V1.0 · 2026.08</div>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">IMAGE ASSET SPECIFICATION</div>
+    <h1>为手机屏幕而生的<br>图片物料标准</h1>
+    <p>适用于 CarbyDay 微信小程序与移动 App。规格以当前 390px 手机原型为基准，同时兼顾 375–430px 常见屏宽、高像素密度屏幕和后续原生端复用。</p>
+    <div class="summary">
+      <div><b>390 px</b><span>当前原型逻辑宽度</span></div>
+      <div><b>3× 优先</b><span>位图常规交付倍率</span></div>
+      <div><b>1440 × 420</b><span>碳日卡片统一母版</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>01 · 核心结论</h2><p>界面布局使用逻辑尺寸，图片交付使用像素尺寸。不要因为设备分辨率不同而制作多套构图；应使用统一母版、固定安全区与按需压缩版本。</p></div>
+    <div class="notice"><strong>当前首页碳日卡片实测约为 356 × 103.5px，宽高比 3.44:1。</strong> 因此三张碳日背景必须使用相同画布和构图，建议母版统一为 <code>1440 × 420px</code>（3.43:1），运行时版本统一为 <code>1080 × 315px</code>。背景在容器中采用右侧定位与覆盖裁切。</div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>02 · 项目物料清单</h2><p>“必须”代表当前 MVP 已使用或近期必需；“建议”是进入真实小程序/App 开发时应补齐；“暂不需要”避免为原型阶段制造无效资产。</p></div>
+    <table>
+      <thead><tr><th>物料</th><th>界面显示尺寸</th><th>设计母版</th><th>运行时导出</th><th>格式与体积</th><th>阶段</th></tr></thead>
+      <tbody>
+        <tr><td><b>品牌图形 Logo</b><small>导航栏、品牌区</small></td><td>24–32px</td><td>SVG，100 × 100 viewBox</td><td>PNG 96 × 96、192 × 192 备用</td><td>SVG &lt; 20KB；PNG &lt; 30KB</td><td><span class="priority">必须</span></td></tr>
+        <tr><td><b>三种碳日卡片背景</b><small>高碳 / 中碳 / 低碳</small></td><td>约 356 × 104px<br>比例 3.44:1</td><td><b>1440 × 420px</b><br>三张完全一致</td><td>1080 × 315px；需要时补 720 × 210px</td><td>JPG 质量 82–88；单张 ≤ 150KB</td><td><span class="priority">必须</span></td></tr>
+        <tr><td><b>App / 小程序方形标识</b><small>应用图标、项目头像</small></td><td>由平台裁切</td><td>1024 × 1024px</td><td>512、256、192、144、96px</td><td>PNG；主图无文字；母版 ≤ 1MB</td><td><span class="priority optional">建议</span></td></tr>
+        <tr><td><b>底部导航图标</b><small>今日、计划、历史、我的</small></td><td>24 × 24px</td><td>SVG 24 × 24 viewBox</td><td>PNG 72 × 72 备用</td><td>优先矢量；单枚 ≤ 10KB</td><td><span class="priority optional">建议</span></td></tr>
+        <tr><td><b>空状态插画</b><small>无记录、无历史</small></td><td>240 × 180px 内</td><td>960 × 720px，4:3</td><td>720 × 540px</td><td>WebP/JPG ≤ 180KB；PNG ≤ 250KB</td><td><span class="priority optional">建议</span></td></tr>
+        <tr><td><b>首次设置插画</b><small>按步骤局部出现</small></td><td>270 × 203px 内</td><td>1080 × 810px，4:3</td><td>810 × 608px</td><td>WebP/JPG ≤ 220KB</td><td><span class="priority optional">建议</span></td></tr>
+        <tr><td><b>食物照片</b><small>当前记录以文字为主</small></td><td>当前不展示</td><td>若引入：800 × 800px</td><td>240 × 240px</td><td>JPG ≤ 60KB</td><td><span class="priority no">暂不需要</span></td></tr>
+        <tr><td><b>整屏启动图</b><small>不建议用单张位图适配</small></td><td>响应式全屏</td><td>拆为 Logo + 原生背景</td><td>由布局适配安全区</td><td>避免设备比例裁切问题</td><td><span class="priority no">不制作</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>03 · 三张碳日背景现状</h2><p>三张生成源图已保留，并按本规范完成统一裁切：母版均为 1440 × 420px，运行版均为 1080 × 315px，可直接进入移动端卡片验证。</p></div>
+    <div class="cards">
+      <article class="asset-card"><img src="assets/carbyday-card-bg-high-v1@3x.jpg" alt="高碳日背景运行版预览"><div class="asset-meta"><b>高碳日背景</b><p>运行版 1080 × 315 · 3.43:1 · 约 32KB</p><p>已保留暖橙弧线在右侧，左侧可承载深色文字。</p></div></article>
+      <article class="asset-card"><img src="assets/carbyday-card-bg-mid-v1@3x.jpg" alt="中碳日背景运行版预览"><div class="asset-meta"><b>中碳日背景</b><p>运行版 1080 × 315 · 3.43:1 · 约 36KB</p><p>亮绿弧线集中于右侧，文字区保持轻盈清新。</p></div></article>
+      <article class="asset-card"><img src="assets/carbyday-card-bg-low-v1@3x.jpg" alt="低碳日背景运行版预览"><div class="asset-meta"><b>低碳日背景</b><p>运行版 1080 × 315 · 3.43:1 · 约 40KB</p><p>冷薄荷与水青层次清晰，与中碳日保持差异。</p></div></article>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>04 · 卡片安全区</h2><p>背景图不是完整海报。它必须主动让位于“碳日名称、说明文字、调整按钮”，所有高对比细节都应限制在右下视觉区。</p></div>
+    <div class="safe-demo"><div class="text-safe">主文字安全区 · 左侧 55%</div><div class="action-safe">按钮安全区</div></div>
+    <div class="safe-labels"><i></i><span>青色虚线：必须保持低对比、无纹理干扰</span><i></i><span>暖色区域：循环弧线与视觉重心</span></div>
+    <div class="spec-grid" style="margin-top:18px">
+      <div class="spec"><h3>1440 × 420 母版坐标</h3><ul><li><b>文字安全区：</b>x 72–860，y 55–350</li><li><b>按钮安全区：</b>x 1080–1370，y 45–165</li><li><b>主图形区：</b>x 850–1440，优先位于右下</li><li><b>四周保护边距：</b>至少 48px</li></ul></div>
+      <div class="spec"><h3>移动端使用规则</h3><ul><li><b>背景定位：</b>center right</li><li><b>填充模式：</b>cover / aspectFill</li><li><b>圆角：</b>由容器裁切，不烘焙进图片</li><li><b>文字与按钮：</b>必须是界面元素，不写入图片</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>05 · 导出与适配规则</h2><p>同一素材面向微信小程序和 App 时，优先使用通用文件作为基础，再由构建流程生成平台需要的尺寸，不维护两套视觉源稿。</p></div>
+    <div class="spec-grid">
+      <div class="spec"><h3>密度与清晰度</h3><ul><li>界面以逻辑像素设计，位图常规按 <b>3×</b> 交付。</li><li>大面积背景不追求 4×；优先控制内存和下载体积。</li><li>图形 Logo、图标尽量保留 SVG 母版，再输出平台位图。</li><li>细线在最终显示尺寸下不得细于 1 逻辑像素。</li></ul></div>
+      <div class="spec"><h3>格式选择</h3><ul><li><b>JPG：</b>渐变背景、照片；作为跨端基础格式。</li><li><b>WebP：</b>确认目标运行环境支持后作为压缩版本。</li><li><b>PNG：</b>透明图、需锐利边缘的图形。</li><li><b>SVG：</b>设计母版与可控渲染环境；小程序端保留 PNG 兜底。</li></ul></div>
+      <div class="spec"><h3>色彩与输出</h3><ul><li>统一使用 <b>sRGB</b>，避免 Display P3 在不同设备上偏色。</li><li>导出前移除无用元数据，避免文件体积虚高。</li><li>渐变图压缩后检查色带断层，必要时保留轻微细颗粒。</li><li>深浅主题若未确认，不提前生成双套背景。</li></ul></div>
+      <div class="spec"><h3>性能预算</h3><ul><li>首页三张碳日背景合计建议 <b>≤ 450KB</b>。</li><li>首屏实际只加载当前碳日，其他类型可延后预载。</li><li>列表缩略图不得直接加载 1000px 以上源图。</li><li>重复使用的图片采用稳定文件名与缓存策略。</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>06 · 命名规范</h2><p>文件名只使用小写英文、数字和连字符；包含用途、状态、版本与倍率。不要用“最终版”“最新版”等不可追踪命名。</p></div>
+    <div class="file-rule"><span>carbyday-card-bg-high-v1-master.png</span>  # 1440×420 母版<br><span>carbyday-card-bg-high-v1@3x.jpg</span>     # 1080×315 运行时<br><span>carbyday-card-bg-mid-v1@3x.jpg</span><br><span>carbyday-card-bg-low-v1@3x.jpg</span><br><span>carbyday-logo-mark-v1.svg</span>               # 矢量母版<br><span>carbyday-logo-mark-v1@3x.png</span>           # 位图兜底</div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>07 · 交付前检查</h2><p>每张图片进入原型或真实应用之前，至少完成以下八项检查。</p></div>
+    <div class="checklist">
+      <div class="check">画布尺寸与同组素材完全一致</div><div class="check">最终容器中没有关键元素被裁切</div>
+      <div class="check">文字区与按钮区保持低对比</div><div class="check">sRGB 下颜色与设计系统一致</div>
+      <div class="check">2× 与 3× 屏幕均无明显模糊</div><div class="check">压缩后无色带、噪点和边缘光晕</div>
+      <div class="check">文件名、版本与用途可追踪</div><div class="check">单图及首屏总资源未超过预算</div>
+    </div>
+  </section>
+
+  <p class="foot">本规范服务于当前 CarbyDay 原型向微信小程序或移动 App 的迁移。平台商店提交图标等外部要求，在正式选择发布平台和构建方案后再按对应平台清单补充；本阶段不将未确认的发布要求伪装为已定规格。</p>
+</main>
+</body>
+</html>

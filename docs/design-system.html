@@ -1,184 +1,82 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<!doctype html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>CarbyDay｜视觉设计系统 V0.2</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CarbyDay｜视觉设计系统 V1.4</title>
   <style>
-
-code{white-space: pre-wrap;}
-span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
-div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-
-ul.task-list[class]{list-style: none;}
-ul.task-list li input[type="checkbox"] {
-font-size: inherit;
-width: 0.8em;
-margin: 0 0.8em 0.2em -1.6em;
-vertical-align: middle;
-}
-.display.math{display: block; text-align: center; margin: 0.5rem auto;}
-</style>
-  <style type="text/css">body { max-width: 920px; margin: 0 auto; padding: 52px 28px 80px; background: #e4faff; color: #172334; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; line-height: 1.75; }
-h1 { font-size: 32px; letter-spacing: -.04em; margin: 0 0 30px; }
-h2 { font-size: 20px; margin: 42px 0 12px; padding-top: 8px; border-top: 1px solid #cfe4e8; }
-p, li { font-size: 15px; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; background: #fff; border: 1px solid #d8e8ec; border-radius: 14px; }
-th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e8f0f2; }
-th { background: #f3fbfc; font-weight: 600; }
-tr:last-child td { border-bottom: 0; }
-code { padding: 2px 6px; border-radius: 5px; background: #edf5f6; color: #172334; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-ul { padding-left: 23px; }
-.prototype { margin-top: 52px; padding-top: 10px; border-top: 1px solid #cfe4e8; }
-.prototype h2 { border: 0; margin-top: 26px; }
-.prototype iframe { width: 100%; height: 760px; border: 0; border-radius: 18px; background: #e4faff; }
-@media (max-width: 600px) { body { padding: 32px 16px 48px; } h1 { font-size: 27px; } table { font-size: 13px; } th, td { padding: 9px; } .prototype iframe { height: 790px; } }
-</style>
+    :root{
+      --apple:#a8d240;--apple-deep:#8db600;--lime:#9fe34d;--moss:#6f8e43;--sage:#b8c8a5;
+      --mint:#ddf4ee;--aqua:#c9eee9;--paper:#f8faf7;--white:#fff;--ink:#20251f;--muted:#667064;
+      --day-low:#c9eee9;--day-mid:#ecf5ce;--day-high:#ffcb6e;
+      --carb:#a8d240;--protein:#2f4858;--fat:#00a37e;
+      --line:#dce5dc;--soft:#edf3ed;--danger:#b64a45;--r-sm:12px;--r-md:18px;--r-lg:28px;
+      --button-height:52px;--button-radius:14px;--button-font-size:14px;--button-font-weight:700;--button-gap:10px;
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;background:
+      radial-gradient(circle at 18% 0,#c9eee988 0,transparent 30%),
+      radial-gradient(circle at 82% 8%,#a8d24030 0,transparent 24%),var(--paper);line-height:1.7}
+    a{color:inherit}.page{max-width:1180px;margin:auto;padding:34px 28px 90px}.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 0 30px}.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.04em}.brand-mark{width:28px;height:28px;border-radius:50%;border:7px solid var(--apple);border-right-color:transparent;transform:rotate(-18deg)}.version{font-size:12px;color:var(--muted)}
+    .hero{position:relative;overflow:hidden;min-height:430px;padding:58px;border:1px solid #ffffffc8;border-radius:36px;background:linear-gradient(135deg,#ffffffdd,#ddf4eebf 56%,#c9eee9c9);box-shadow:0 22px 70px #416b5a18}.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffffa8;border-radius:50%}.hero:before{width:440px;height:440px;right:-110px;top:-180px;background:#a8d24021}.hero:after{width:310px;height:310px;right:40px;top:34px;background:#c9eee950}.kicker{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--moss)}h1{max-width:690px;margin:16px 0 18px;font-size:clamp(42px,7vw,76px);line-height:.98;letter-spacing:-.075em}h1 span{color:var(--apple-deep)}.hero p{position:relative;z-index:1;max-width:630px;color:#4f5b50;font-size:17px}.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:28px}.hero-meta span{padding:7px 11px;border:1px solid #ffffffb8;border-radius:999px;background:#ffffff79;backdrop-filter:blur(12px);font-size:12px}.orb{position:absolute;right:110px;bottom:-135px;width:270px;height:270px;border:54px solid #a8d240;border-top-color:#dff2be;border-left-color:#c9eee9;border-radius:50%;filter:drop-shadow(0 18px 25px #729c3823)}
+    nav{position:sticky;top:12px;z-index:3;display:flex;gap:6px;overflow:auto;margin:24px 0 50px;padding:6px;border:1px solid #ffffffd9;border-radius:16px;background:#f8faf7c9;backdrop-filter:blur(18px);box-shadow:0 8px 28px #263b3010}nav a{white-space:nowrap;text-decoration:none;font-size:12px;padding:8px 11px;border-radius:10px}nav a:hover{background:var(--white)}
+    section{margin-top:68px}.section-head{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;margin-bottom:22px}.section-head h2{margin:0;font-size:34px;letter-spacing:-.055em}.section-head p{margin:0;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.panel{border:1px solid #ffffffcf;border-radius:var(--r-lg);background:#ffffffc9;box-shadow:0 12px 36px #2946370d;backdrop-filter:blur(14px)}
+    .principle{grid-column:span 4;min-height:220px;padding:25px}.principle b{display:block;margin-bottom:40px;font-size:12px;color:var(--moss);letter-spacing:.1em}.principle h3{margin:0 0 8px;font-size:23px;letter-spacing:-.04em}.principle p{margin:0;color:var(--muted);font-size:13px}.principle i{display:block;width:46px;height:46px;margin-bottom:26px;border:8px solid var(--apple);border-radius:50%;border-right-color:transparent}.principle:nth-child(2) i{border-radius:48% 52% 64% 36%;border-color:var(--aqua);background:linear-gradient(135deg,#fff,#c9eee9)}.principle:nth-child(3) i{border:0;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,#a8d240 64%,#8db600)}
+    .swatch{grid-column:span 3;min-height:178px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}.swatch-color{height:82px;border-radius:18px;box-shadow:inset 0 0 0 1px #ffffff82}.swatch strong{font-size:13px}.swatch code{font-size:11px;color:var(--muted)}.usage{grid-column:span 6;padding:25px}.usage h3{margin:0 0 8px;font-size:18px}.usage>p{margin:0;color:var(--muted);font-size:12px}.usage ul{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:13px}.usage li+li{margin-top:7px}.semantic-scale{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.semantic-item{min-height:92px;padding:13px;border-radius:16px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff8c}.semantic-item b{font-size:13px}.semantic-item code{font-size:10px;color:#3e453c}.semantic-item.high{background:var(--day-high)}.semantic-item.mid{background:var(--day-mid)}.semantic-item.low{background:var(--day-low)}.semantic-item.carb{background:var(--carb)}.semantic-item.protein{background:var(--protein);color:#fff}.semantic-item.protein code{color:#ffffffb8}.semantic-item.fat{background:var(--fat)}
+    .type-specimen{grid-column:span 7;padding:32px}.type-specimen .display{font-size:56px;line-height:1;letter-spacing:-.07em;font-weight:650}.type-specimen .body{max-width:530px;margin-top:26px;color:var(--muted)}.type-meta{grid-column:span 5;padding:28px}.row{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border:0}.row span{color:var(--muted)}
+    .materials{grid-column:span 5;min-height:330px;padding:28px;background:linear-gradient(135deg,#fff,#ddf4ee 56%,#c9eee9)}.material-orbits{position:relative;height:195px}.material-orbits i{position:absolute;border-radius:50%;border:1px solid #fff;background:#ffffff68;box-shadow:inset 0 0 20px #fff;backdrop-filter:blur(12px)}.material-orbits i:nth-child(1){width:160px;height:160px;left:16px;top:9px}.material-orbits i:nth-child(2){width:130px;height:130px;left:118px;top:52px;background:#a8d24042}.material-orbits i:nth-child(3){width:82px;height:82px;right:2px;top:8px;background:#c9eee9aa}.materials p{margin:0;color:var(--muted);font-size:13px}.component-board{grid-column:span 7;padding:28px}.sample-hero{padding:22px;border-radius:24px;background:linear-gradient(135deg,#fff,#ddf4ee 62%,#a8d24055);border:1px solid #fff}.sample-hero h3{margin:6px 0;font-size:24px;letter-spacing:-.05em}.sample-hero small{color:var(--moss)}.progress{height:6px;margin-top:20px;border-radius:99px;background:#dfe8df;overflow:hidden}.progress i{display:block;width:68%;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--apple),var(--apple-deep))}.component-row{display:grid;grid-template-columns:1.5fr 1fr 44px;gap:10px;margin-top:12px}.button{display:grid;place-items:center;min-height:var(--button-height);border-radius:var(--button-radius);background:var(--apple-deep);color:#fff;font-size:var(--button-font-size);font-weight:var(--button-font-weight)}.button.secondary{background:var(--mint);color:var(--ink)}.button.icon{min-height:44px;border-radius:50%;background:var(--white);color:var(--ink);box-shadow:0 7px 20px #263a2e17}.button-spec{grid-column:span 12;padding:28px}.button-spec h3{margin:0;font-size:20px}.button-spec>p{margin:5px 0 18px;color:var(--muted);font-size:13px}.button-demo{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--button-gap)}.action-button{display:grid;place-items:center;min-height:var(--button-height);padding:0 16px;border:1px solid transparent;border-radius:var(--button-radius);font-size:var(--button-font-size);font-weight:var(--button-font-weight);line-height:1.2}.action-button.primary{background:linear-gradient(90deg,var(--apple-deep),var(--apple));color:#fff}.action-button.danger-action{border-color:#efcbc5;background:#fff4f2;color:var(--danger)}.action-button.tertiary{background:transparent;color:var(--muted)}.button-rules{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}.button-rules div{padding:12px;border-radius:12px;background:#f3f7f2}.button-rules b{display:block;font-size:11px}.button-rules code{font-size:10px;color:var(--muted)}
+    .state{grid-column:span 3;padding:20px}.state i{display:block;width:10px;height:10px;border-radius:50%;margin-bottom:26px;background:var(--apple)}.state h3{margin:0 0 6px;font-size:15px}.state p{margin:0;color:var(--muted);font-size:12px}.state.warning i{background:#c89433}.state.danger i{background:var(--danger)}.state.neutral i{background:#929b93}
+    .deliverables{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.deliverable{display:flex;flex-direction:column;min-height:220px;padding:25px;text-decoration:none;transition:.2s transform,.2s box-shadow}.deliverable:hover{transform:translateY(-3px);box-shadow:0 16px 42px #29463718}.deliverable span{color:var(--moss);font-size:11px;letter-spacing:.1em}.deliverable h3{font-size:22px;letter-spacing:-.04em;margin:36px 0 7px}.deliverable p{margin:0;color:var(--muted);font-size:13px}.deliverable b{margin-top:auto;font-size:13px}
+    footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+    @media(max-width:820px){.page{padding:20px 16px 60px}.hero{padding:38px 26px;min-height:390px}.orb{right:-70px}.section-head{grid-template-columns:1fr}.principle,.swatch,.usage,.type-specimen,.type-meta,.materials,.component-board,.button-spec,.state{grid-column:span 12}.swatch{grid-column:span 6}.button-demo{grid-template-columns:1fr}.button-rules{grid-template-columns:1fr 1fr}.deliverables{grid-template-columns:1fr}.type-specimen .display{font-size:42px}}
+  </style>
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">CarbyDay｜视觉设计系统 V0.2</h1>
-</header>
-<h1 id="carbyday视觉设计系统-v0.2">CarbyDay｜视觉设计系统 V0.2</h1>
-<h2 id="品牌基调">品牌基调</h2>
-<p>轻快、清透、数据友好。以“热力图式的能量变化”表达碳循环：有活力、不甜腻，避免常见健康
-App 的柔粉、紫色与大面积低对比疗愈渐变。</p>
-<h2 id="色彩">色彩</h2>
-<table>
-<thead>
-<tr>
-<th>用途</th>
-<th>色值</th>
-<th>规则</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>页面背景</td>
-<td><code>#E4FAFF</code></td>
-<td>大面积冰蓝，保持轻透</td>
-</tr>
-<tr>
-<td>主文字/导航</td>
-<td><code>#172334</code></td>
-<td>标题、关键数字、图标</td>
-</tr>
-<tr>
-<td>次级文字</td>
-<td><code>#718094</code></td>
-<td>日期、说明、辅助数据</td>
-</tr>
-<tr>
-<td>卡片</td>
-<td><code>#FFFFFF</code></td>
-<td>信息容器</td>
-</tr>
-<tr>
-<td>边线</td>
-<td><code>#D8E8EC</code></td>
-<td>卡片与模块边界</td>
-</tr>
-<tr>
-<td>高碳日渐变</td>
-<td><code>#F05A3F → #FF8A24</code></td>
-<td>活力红到橙，表达高碳与高能量</td>
-</tr>
-<tr>
-<td>中碳日渐变</td>
-<td><code>#FF8A24 → #FFD43B</code></td>
-<td>橙到亮黄，表达均衡过渡</td>
-</tr>
-<tr>
-<td>低碳日渐变</td>
-<td><code>#FFD43B → #2FC47A</code></td>
-<td>亮黄到绿，表达较低碳水占比</td>
-</tr>
-<tr>
-<td>碳水</td>
-<td><code>#F05A3F</code></td>
-<td>碳水数据、添加记录、进度</td>
-</tr>
-<tr>
-<td>蛋白</td>
-<td><code>#5168B4</code></td>
-<td>蛋白质数据与进度</td>
-</tr>
-<tr>
-<td>脂肪（青玉色）</td>
-<td><code>#28A98B</code></td>
-<td>脂肪数据与进度</td>
-</tr>
-</tbody>
-</table>
-<p>碳循环日与三大营养素采用两层色彩逻辑：碳日卡片使用连续的红→橙→黄→绿热力图渐变，表达碳水比例的变化；营养素保持固定识别色，避免在数据阅读中随碳日切换而失去一致性。</p>
-<h2 id="字体与层级">字体与层级</h2>
-<ul>
-<li>标题：中文系统无衬线；500 字重；用于页面名和碳日类型。</li>
-<li>数字：同一字体的等宽数字优先；用于克数、热量、时间。</li>
-<li>正文：400 字重；保证食物名称、时间与目标值快速扫读。</li>
-<li>不使用装饰性大字、全屏营销标语或手写字体。</li>
-</ul>
-<h2 id="布局与组件">布局与组件</h2>
-<ul>
-<li>采用 8pt 间距系统：8 / 16 / 24 / 32。</li>
-<li>卡片圆角 12–16px；不使用厚重投影，以浅边线区分层级。</li>
-<li>今日类型使用高饱和但清透的渐变卡片：高碳红→橙、中碳橙→黄、低碳黄→绿；文字统一使用白色，渐变不延展到整页背景。</li>
-<li>三大营养素组件统一为：名称、已摄入/目标、单色进度条。</li>
-<li>食物记录一律按时间排序，格式为“时间 + 食物名称 +
-营养摘要”；不显示早餐、午餐、晚餐标签。</li>
-<li>主按钮使用碳水活力红；同一视图只保留一个主操作。</li>
-</ul>
-<h2 id="状态样式">状态样式</h2>
-<table>
-<thead>
-<tr>
-<th>状态</th>
-<th>表达</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>高碳</td>
-<td><code>#F05A3F → #FF8A24</code> 渐变卡片，更新碳水与脂肪目标</td>
-</tr>
-<tr>
-<td>中碳</td>
-<td><code>#FF8A24 → #FFD43B</code> 渐变卡片，更新碳水与脂肪目标</td>
-</tr>
-<tr>
-<td>低碳</td>
-<td><code>#FFD43B → #2FC47A</code> 渐变卡片，更新碳水与脂肪目标</td>
-</tr>
-<tr>
-<td>达成目标</td>
-<td>使用对应营养素主题色填满进度条</td>
-</tr>
-<tr>
-<td>超过目标</td>
-<td>保留主题色，补充“已超出 Xg”文字</td>
-</tr>
-<tr>
-<td>空记录</td>
-<td>冰蓝背景 + 活力红“添加记录”按钮</td>
-</tr>
-<tr>
-<td>保存成功</td>
-<td>顶部短提示“已记录”，不打断浏览</td>
-</tr>
-<tr>
-<td>删除确认</td>
-<td>白色弹层 + 深色文字 + 活力红危险确认按钮</td>
-</tr>
-</tbody>
-</table>
-<h2 id="首张高保真基准">首张高保真基准</h2>
-<p>“今日页”采用热力图渐变碳日卡、冰蓝背景、白色数据卡与固定营养主题色；其余页面沿用同一背景、导航、按钮与进度组件规则。</p>
-<section class="prototype">
-  <h2>原型预览</h2>
-  <iframe role="img" src="design-prototype.html" title="CarbyDay 今日页原型预览"></iframe>
-</section>
+<main class="page">
+  <header class="topbar"><div class="brand"><i class="brand-mark"></i>碳寻 · CarbyDay</div><div class="version">视觉设计系统 V1.4 · 2026.08</div></header>
+  <section class="hero"><div class="kicker">GREEN APPLE AS A METAPHOR</div><h1>像春日清晨一样<br><span>清晰、轻盈、有生命力</span></h1><p>青苹果不是界面里的水果图标，而是一套视觉隐喻：用清透光线表达新鲜，用未闭合圆环表达持续进展，用有机曲线表达计划对现实的柔性适应。</p><div class="hero-meta"><span>冷薄荷绿色域</span><span>瑞士编辑网格</span><span>克制磨砂材质</span><span>圆形生长节奏</span></div><i class="orb"></i></section>
+  <nav><a href="#principles">原则</a><a href="#color">色彩</a><a href="#type">排版</a><a href="#material">材质与组件</a><a href="#states">状态</a><a href="#deliverables">交付物</a></nav>
+
+  <section id="principles"><div class="section-head"><h2>01. 品牌原则</h2><p>不画苹果，保留苹果带来的感受。界面应先解决任务，再通过空间、色彩和形态建立识别度。</p></div><div class="grid">
+    <article class="panel principle"><i></i><b>FRESH CLARITY</b><h3>清新而清楚</h3><p>大面积留白、明确数据层级和冷薄荷色域，让用户快速理解今天应该怎么做。</p></article>
+    <article class="panel principle"><i></i><b>ORGANIC SYSTEM</b><h3>有机但有秩序</h3><p>内容遵循严格网格；背景曲线、圆形和微渐变提供自然的呼吸感。</p></article>
+    <article class="panel principle"><i></i><b>QUIET VITALITY</b><h3>安静的生命力</h3><p>苹果绿只强调关键进度与主操作，不把整个界面染成高饱和绿色。</p></article>
+  </div></section>
+
+  <section id="color"><div class="section-head"><h2>02. 色彩系统</h2><p><code>#A8D240</code> 是品牌锚点，不承担小字号文字。正文使用石墨色，保证可读性。</p></div><div class="grid">
+    <article class="panel swatch"><div class="swatch-color" style="background:#a8d240"></div><div><strong>Granny Smith</strong><br><code>#A8D240 · 品牌主色</code></div></article>
+    <article class="panel swatch"><div class="swatch-color" style="background:#8db600"></div><div><strong>Apple Green</strong><br><code>#8DB600 · 主操作</code></div></article>
+    <article class="panel swatch"><div class="swatch-color" style="background:#9fe34d"></div><div><strong>Lime</strong><br><code>#9FE34D · 高光</code></div></article>
+    <article class="panel swatch"><div class="swatch-color" style="background:#6f8e43"></div><div><strong>Moss</strong><br><code>#6F8E43 · 深层状态</code></div></article>
+    <article class="panel swatch"><div class="swatch-color" style="background:#b8c8a5"></div><div><strong>Sage</strong><br><code>#B8C8A5 · 次级信息</code></div></article>
+    <article class="panel swatch"><div class="swatch-color" style="background:#ddf4ee"></div><div><strong>Mint Mist</strong><br><code>#DDF4EE · 柔和表面</code></div></article>
+    <article class="panel swatch"><div class="swatch-color" style="background:#c9eee9"></div><div><strong>Aqua Glass</strong><br><code>#C9EEE9 · 透明氛围</code></div></article>
+    <article class="panel swatch"><div class="swatch-color" style="background:#20251f"></div><div><strong>Graphite</strong><br><code>#20251F · 文字图标</code></div></article>
+    <article class="panel usage"><h3>使用比例</h3><ul><li>60% 清洁白与薄荷白：页面背景和主要内容面。</li><li>25% 冷薄荷与水绿色：氛围、次级卡片、选中背景。</li><li>10% 苹果绿：主操作、进度和重要选中状态。</li><li>5% 石墨与状态色：文字、图标、错误和警告。</li></ul></article>
+    <article class="panel usage"><h3>碳日热度梯度</h3><p>高碳保持柔和暖色；中碳使用浅芽绿；低碳转向冷薄荷，以色温和文字共同区分类型。</p><div class="semantic-scale"><div class="semantic-item low"><b>低碳 · 恢复</b><code>#C9EEE9</code></div><div class="semantic-item mid"><b>中碳 · 平衡</b><code>#ECF5CE</code></div><div class="semantic-item high"><b>高碳 · 充足</b><code>#FFCB6E</code></div></div></article>
+    <article class="panel usage"><h3>三大营养素分类色</h3><p>营养素取自同一组青苹果延伸色，但通过明度与色相形成稳定类别；不表达高低或好坏。</p><div class="semantic-scale"><div class="semantic-item carb"><b>碳水</b><code>#A8D240</code></div><div class="semantic-item protein"><b>蛋白质</b><code>#2F4858</code></div><div class="semantic-item fat"><b>脂肪</b><code>#00A37E</code></div></div></article>
+  </div></section>
+
+  <section id="type"><div class="section-head"><h2>03. 排版与空间</h2><p>采用系统无衬线和瑞士编辑式层级。数字与动作优先，解释性文字保持克制。</p></div><div class="grid">
+    <article class="panel type-specimen"><div class="display">今天，保持<br>轻盈的节奏。</div><p class="body">标题使用紧凑字距与较大字号；正文以自然中文为主。关键营养数字使用等宽数字特性，帮助快速比较计划与实际。</p></article>
+    <article class="panel type-meta"><div class="row"><b>页面标题</b><span>32 / 36 · 650</span></div><div class="row"><b>卡片标题</b><span>18 / 24 · 600</span></div><div class="row"><b>关键数字</b><span>20 / 24 · 650</span></div><div class="row"><b>正文</b><span>14 / 21 · 400</span></div><div class="row"><b>辅助信息</b><span>12 / 18 · 400</span></div><div class="row"><b>间距系统</b><span>4 / 8 / 12 / 16 / 24 / 32</span></div></article>
+  </div></section>
+
+  <section id="material"><div class="section-head"><h2>04. 材质与核心组件</h2><p>磨砂玻璃只用于浮层、头部氛围和关键状态；日常数据卡保持不透明，确保信息稳定。</p></div><div class="grid">
+    <article class="panel materials"><div class="material-orbits"><i></i><i></i><i></i></div><p>圆形表示周期、进度与连续性；未闭合意味着计划仍可调整。曲面层叠用于表达基准计划、实际执行与动态方案之间的关系。</p></article>
+    <article class="panel component-board"><div class="sample-hero"><small>今日计划 · 高碳日</small><h3>按训练节奏补足碳水</h3><div class="progress"><i></i></div></div><div class="component-row"><div class="button">确认并继续</div><div class="button secondary">查看差异</div><div class="button icon">＋</div></div></article>
+    <article class="panel button-spec"><h3>弹层底部操作按钮</h3><p>同一操作组内统一几何与排版规格，只用颜色、边框和背景区分主操作、危险操作与取消操作。</p><div class="button-demo"><div class="action-button primary">保存修改</div><div class="action-button danger-action">删除这条记录</div><div class="action-button tertiary">取消</div></div><div class="button-rules"><div><b>高度</b><code>52px</code></div><div><b>圆角</b><code>14px</code></div><div><b>字号／字重</b><code>14px / 700</code></div><div><b>水平内边距</b><code>16px</code></div><div><b>按钮间距</b><code>10px</code></div></div></article>
+  </div></section>
+
+  <section id="states"><div class="section-head"><h2>05. 状态规范</h2><p>状态不能只依赖颜色；同步使用文字、图标或边框。危险操作保留独立红色语义。</p></div><div class="grid">
+    <article class="panel state"><i></i><h3>已生效</h3><p>苹果绿 + 明确确认文案。</p></article><article class="panel state neutral"><i></i><h3>未调整</h3><p>中性灰 + 基准版本标签。</p></article><article class="panel state warning"><i></i><h3>待确认</h3><p>低饱和金色，仅用于提醒。</p></article><article class="panel state danger"><i></i><h3>删除与异常</h3><p>克制红色 + 二次确认。</p></article>
+  </div></section>
+
+  <section id="deliverables"><div class="section-head"><h2>06. 设计落地的三类产物</h2><p>功能原型不是最终视觉稿，但应使用同一套视觉变量，避免功能与视觉完全脱节。</p></div><div class="deliverables">
+    <a class="panel deliverable" href="carbyday-v2-prototype.html"><span>INTERACTIVE PROTOTYPE</span><h3>可交互功能原型</h3><p>验证页面结构、任务流、弹层、状态变化和关键规则。</p><b>打开 V2 原型 →</b></a>
+    <a class="panel deliverable" href="visual-showcase.html"><span>HIGH-FIDELITY SHOWCASE</span><h3>高保真视觉样板</h3><p>验证设计系统落到关键页面后的组合、密度、质感和品牌识别。</p><b>打开视觉样板 →</b></a>
+    <a class="panel deliverable" href="#color"><span>DESIGN SYSTEM</span><h3>视觉设计系统</h3><p>记录设计原则、Token、组件规则与状态规范，作为后续开发依据。</p><b>返回色彩系统 ↑</b></a>
+  </div></section>
+  <footer>CarbyDay 视觉设计系统 V1.4 · 当前为阶段一设计基准。高保真样板与交互原型均为本地 HTML，不代表已进入开发或发布。</footer>
+</main>
 </body>
 </html>
