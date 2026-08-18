@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="碳寻 CarbyDay 微信小程序本地版的技术决策、数据契约、开发路线与验收基线。">
+  <title>碳寻 CarbyDay · 微信小程序本地版技术方案</title>
+  <style>
+    :root {
+      --ink: #20251f;
+      --muted: #667064;
+      --soft: #849087;
+      --line: #dce5dc;
+      --paper: #f8faf7;
+      --white: #fff;
+      --apple: #a8d240;
+      --apple-deep: #617c20;
+      --mint: #c9eee9;
+      --mint-deep: #28766d;
+      --pale: #ecf5ce;
+      --sun: #ffcb6e;
+      --danger: #c96357;
+      --code: #edf4e4;
+      --shadow: 0 24px 70px #29463713;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 6% 0, #c9eee99e, transparent 27%),
+        radial-gradient(circle at 95% 8%, #ecf5ceb9, transparent 27%),
+        var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    a { color: inherit; }
+    .page { width: min(1180px, calc(100% - 36px)); margin: auto; padding: 34px 0 90px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 760; }
+    .brand img { width: 34px; height: 34px; }
+    .version { color: var(--muted); font-size: 12px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 50px;
+      border: 1px solid #fff;
+      border-radius: 36px;
+      background: linear-gradient(140deg, #fffffff2, #edf8f3e8);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -55px;
+      bottom: -105px;
+      width: 260px;
+      height: 260px;
+      border: 44px solid #a8d24024;
+      border-radius: 50%;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .kicker { color: #688133; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+    .hero h1 { max-width: 900px; margin: 14px 0 16px; font-size: clamp(40px, 6vw, 70px); line-height: 1; letter-spacing: -.07em; }
+    .hero p { max-width: 810px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.85; }
+    .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+    .meta span { padding: 8px 11px; border: 1px solid #fff; border-radius: 999px; background: #ffffffa8; font-size: 11px; }
+    .status { color: #486215; font-weight: 760; }
+
+    .jump {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffffb8;
+    }
+    .jump a { padding: 8px 10px; border-radius: 10px; color: var(--muted); font-size: 11px; text-decoration: none; }
+    .jump a:hover { background: var(--code); color: var(--ink); }
+
+    section { margin-top: 58px; scroll-margin-top: 18px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+    .section-head h2 { margin: 0; font-size: 32px; letter-spacing: -.05em; }
+    .section-head p { max-width: 620px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid.two { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 21px; border: 1px solid #fff; border-radius: 22px; background: #ffffffc8; }
+    .card h3 { margin: 0 0 10px; font-size: 16px; }
+    .card p, .card li { color: var(--muted); font-size: 12px; line-height: 1.75; }
+    .card ul, .card ol { margin: 0; padding-left: 18px; }
+    .card strong { color: var(--ink); }
+    .decision { border-top: 4px solid var(--apple); }
+    .deferred { border-top: 4px solid var(--mint); }
+    .prohibited { border-top: 4px solid var(--danger); }
+
+    .notice {
+      padding: 18px 20px;
+      border: 1px solid #fff;
+      border-left: 4px solid var(--apple);
+      border-radius: 17px;
+      background: #ffffffc9;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .notice + .notice { margin-top: 10px; }
+    .notice strong { color: var(--ink); }
+    .notice.danger { border-left-color: var(--danger); }
+    .notice.mint { border-left-color: var(--mint-deep); }
+
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 20px; background: #ffffffca; }
+    table { width: 100%; min-width: 840px; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 13px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.65; }
+    th { background: #f0f7f2; color: #53625a; font-size: 10px; letter-spacing: .04em; }
+    th:last-child, td:last-child { border-right: 0; }
+    tr:last-child td { border-bottom: 0; }
+    td ul { margin: 0; padding-left: 17px; }
+
+    code { padding: 2px 5px; border-radius: 5px; background: var(--code); color: #526b20; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+    pre {
+      overflow: auto;
+      margin: 12px 0 0;
+      padding: 18px;
+      border: 1px solid #d7e1d5;
+      border-radius: 16px;
+      background: #1f2923;
+      color: #eaf3e7;
+      font: 11px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+      tab-size: 2;
+    }
+    pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+
+    .architecture { display: grid; grid-template-columns: 1fr 54px 1fr 54px 1fr; align-items: stretch; gap: 8px; }
+    .layer { padding: 20px; border: 1px solid #fff; border-radius: 20px; background: #fff; }
+    .layer b { display: block; margin-bottom: 7px; font-size: 14px; }
+    .layer span { color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .arrow { display: grid; place-items: center; color: #8b9a90; font-size: 24px; }
+    .repository { margin-top: 10px; border-color: #bcd5cf; background: #eff9f7; }
+
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .step { position: relative; padding: 16px; border: 1px solid #fff; border-radius: 17px; background: #fff; font-size: 11px; line-height: 1.55; }
+    .step:not(:last-child)::after { content: "›"; position: absolute; top: 50%; right: -8px; z-index: 2; transform: translateY(-50%); color: #8b9a90; font-size: 18px; }
+    .step b { display: block; margin-bottom: 5px; }
+
+    .roadmap { display: grid; gap: 10px; }
+    .week { display: grid; grid-template-columns: 105px 1fr 260px; gap: 16px; align-items: start; padding: 18px; border: 1px solid #fff; border-radius: 20px; background: #ffffffc8; }
+    .week-tag { display: inline-flex; justify-content: center; padding: 8px 10px; border-radius: 999px; background: var(--pale); color: #536b20; font-size: 11px; font-weight: 800; }
+    .week h3 { margin: 3px 0 8px; font-size: 15px; }
+    .week p, .week li { margin-top: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .week ul { margin: 0; padding-left: 17px; }
+    .exit { padding-left: 15px; border-left: 2px solid var(--mint-deep); }
+    .exit b { display: block; margin-bottom: 5px; font-size: 11px; }
+
+    .checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .check { position: relative; padding: 14px 14px 14px 40px; border: 1px solid #fff; border-radius: 15px; background: #fff; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .check::before { content: "✓"; position: absolute; top: 14px; left: 14px; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: var(--pale); color: #526b20; font-size: 10px; font-weight: 900; }
+
+    .links { display: flex; gap: 9px; flex-wrap: wrap; }
+    .links a { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-size: 11px; text-decoration: none; }
+    .links a:hover { border-color: #adc57a; background: var(--pale); }
+    .foot { margin-top: 54px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.75; }
+
+    @media (max-width: 900px) {
+      .architecture { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+      .week { grid-template-columns: 86px 1fr; }
+      .exit { grid-column: 2; }
+    }
+    @media (max-width: 800px) {
+      .page { width: min(100% - 24px, 640px); padding-top: 18px; }
+      .version { display: none; }
+      .hero { padding: 31px 24px; }
+      .hero h1 { font-size: 43px; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 8px; }
+      .grid, .grid.two { grid-template-columns: 1fr 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .step::after { display: none; }
+    }
+    @media (max-width: 560px) {
+      .grid, .grid.two, .checklist { grid-template-columns: 1fr; }
+      .week { grid-template-columns: 1fr; }
+      .exit { grid-column: auto; }
+      .jump { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><img src="assets/carbyday-logo-mark-v1.svg" alt="">碳寻 · CarbyDay</div>
+      <div class="version">技术决策基线 V1.0 · 2026.08</div>
+    </header>
+
+    <section class="hero">
+      <div class="kicker">WECHAT MINI PROGRAM · LOCAL-FIRST TECHNICAL BASELINE</div>
+      <h1>微信小程序本地版<br>技术方案与开发路线</h1>
+      <p>本文件把已确认的产品设计落实为可执行的微信小程序技术基线。后续 Agent 在进入开发阶段、拆任务、设计数据结构、实现业务逻辑或验收交付时，应优先遵循本文件；它不改变产品规则，只规定本地版如何实现。</p>
+      <div class="meta">
+        <span class="status">状态：已采纳，待进入开发</span>
+        <span>目标：4 周内部体验</span>
+        <span>目标：5–6 周发布候选</span>
+        <span>运行方式：本地优先，无后端</span>
+        <span>适用范围：P0 微信小程序</span>
+      </div>
+    </section>
+
+    <nav class="jump" aria-label="文档目录">
+      <a href="#authority">效力与用语</a><a href="#decisions">技术决策</a><a href="#architecture">系统架构</a><a href="#structure">目录结构</a><a href="#data">数据契约</a><a href="#domain">领域规则</a><a href="#scope">范围</a><a href="#roadmap">开发路线</a><a href="#quality">质量验收</a><a href="#agents">Agent 执行规则</a><a href="#migration">云迁移</a><a href="#todos">待确认事项</a>
+    </nav>
+
+    <section id="authority">
+      <div class="section-head"><h2>01 · 文档效力与用语</h2><p>本文件是本地版的技术实现依据，不是新的产品需求来源。产品行为发生冲突时，仍以用户当前明确指令和产品规格为准。</p></div>
+      <div class="grid">
+        <article class="card decision"><h3>强制</h3><p>文中出现“必须”“不得”的内容属于实现不变量。Agent 不得为简化代码、压缩工期或套用框架默认行为而绕过。</p></article>
+        <article class="card deferred"><h3>建议</h3><p>文中出现“建议”“优先”的内容是默认实现。若本地环境验证证明不适用，可以调整，但交付时必须说明原因和替代方案。</p></article>
+        <article class="card prohibited"><h3>待确认</h3><p>文中标记 <code>TODO</code> 的内容不是已确认规则。Agent 只能做低风险、可逆的演示性假设，不得把它写成正式产品能力。</p></article>
+      </div>
+      <div class="notice" style="margin-top:12px"><strong>冲突处理顺序：</strong>用户当前明确指令 → <a href="product-spec.html">产品功能规格</a> → <a href="interaction-spec.html">交互规格</a> → 本技术方案 → <a href="development-handoff.html">组件与数据交付说明</a> → 现有原型行为 → 通用工程偏好。视觉实现同时受 <a href="design-system.html">视觉设计系统</a> 约束。</div>
+      <div class="notice danger"><strong>阶段边界：</strong>本文件授权的是技术规划，不自动授权创建真实应用、购买服务、提交审核、备案、部署、发布、提交 Git 或推送代码。进入开发或外部发布仍需用户明确指令。</div>
+    </section>
+
+    <section id="decisions">
+      <div class="section-head"><h2>02 · 已采纳技术决策</h2><p>以下决策构成本地版默认路线。后续 Agent 不应重新发起框架选型，除非出现经验证的技术阻塞或用户改变目标平台。</p></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>决策</th><th>落实方式</th><th>本地版理由</th><th>状态</th></tr></thead><tbody>
+        <tr><td><code>T-001</code></td><td>微信原生小程序</td><td>WXML + WXSS + TypeScript + 原生自定义组件</td><td>当前只交付微信端，减少跨端抽象、运行时依赖和审核风险</td><td>已采纳</td></tr>
+        <tr><td><code>T-002</code></td><td>本地优先，无后端</td><td>通过异步 <code>wx.setStorage</code> 持久化；核心功能断网可用</td><td>首版没有社交、支付、运营后台或跨用户数据需求</td><td>已采纳</td></tr>
+        <tr><td><code>T-003</code></td><td>仓储接口隔离存储</td><td>页面只调用 <code>CarbyDayRepository</code>，不得直接读写缓存</td><td>降低跨页面不一致，并为后续 CloudBase 迁移留接口</td><td>已采纳</td></tr>
+        <tr><td><code>T-004</code></td><td>领域计算使用纯函数</td><td>宏量计算、计划生成、调整预览、每日汇总与 UI 解耦</td><td>关键计算可单元测试，也可在未来迁移到云函数</td><td>已采纳</td></tr>
+        <tr><td><code>T-005</code></td><td>真实数据与派生数据分离</td><td>记录、规则、计划版本是事实；进度与每日摘要随用随算</td><td>避免缓存摘要成为第二套真相</td><td>已采纳</td></tr>
+        <tr><td><code>T-006</code></td><td>历史数据保存快照</td><td>饮食记录保存食物、营养和目标快照；动态计划保存整周快照</td><td>后续编辑食物或参数不得改写历史</td><td>已采纳</td></tr>
+        <tr><td><code>T-007</code></td><td>本地业务日期</td><td>日期使用本地 <code>YYYY-MM-DD</code>，精确时间使用 Unix 毫秒</td><td>避免 UTC 转换导致北京时间跨日和跨周错误</td><td>已采纳</td></tr>
+        <tr><td><code>T-008</code></td><td>不引入通用 UI 框架</td><td>组件依据现有设计系统自行实现，仅复用轻量工具依赖</td><td>保持碳寻视觉语言并控制包体与维护成本</td><td>已采纳</td></tr>
+        <tr><td><code>T-009</code></td><td>本地数据导出进入 P0</td><td>生成版本化 JSON 备份；导入能力放入 P1</td><td>本地版至少要为用户提供可带走的数据副本</td><td>已采纳</td></tr>
+      </tbody></table></div>
+      <div class="grid" style="margin-top:12px">
+        <article class="card prohibited"><h3>P0 不接入</h3><ul><li>手机号登录与账号密码</li><li>CloudBase 或自建服务器</li><li>微信支付与订阅消息</li><li>第三方食物数据库</li><li>运营管理后台</li></ul></article>
+        <article class="card prohibited"><h3>P0 不引入</h3><ul><li>uni-app、Taro 等跨端框架</li><li>Redux、MobX 等重型状态库</li><li>全量第三方 UI 组件库</li><li>需要联网运行的核心依赖</li><li>未经审计的营养算法包</li></ul></article>
+        <article class="card deferred"><h3>可以预留但不实现</h3><ul><li>云仓储适配器接口</li><li><code>updatedAt</code> 与软删除字段</li><li>本地数据上云迁移入口</li><li>冲突解决所需修订号</li><li>未来多端身份映射字段</li></ul></article>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="section-head"><h2>03 · 系统架构</h2><p>依赖方向只能从页面向领域与仓储流动。领域层不得引用页面实例、小程序组件或缓存 API。</p></div>
+      <div class="architecture">
+        <div class="layer"><b>页面与组件</b><span>今日、计划、历史、我的、首次设置、记录编辑、调整流程和食物库。只负责展示、输入收集与反馈。</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="layer"><b>应用与领域服务</b><span>组织用户任务，调用宏量计算、计划生成、调整引擎、食物换算与每日汇总等纯逻辑。</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="layer"><b>仓储与本地存储</b><span>统一加载和保存领域实体，处理键名、序列化、数据版本、迁移、备份与失败恢复。</span></div>
+      </div>
+      <div class="layer repository"><b>未来替换点：CarbyDayRepository</b><span>当前实现为 <code>LocalRepository</code>；未来可增加 <code>CloudRepository</code>，页面和领域逻辑不得因此重写。</span></div>
+      <div class="notice mint" style="margin-top:12px"><strong>跨页面同步：</strong>新增、编辑或删除记录，调整碳日，修改宏量规则和管理食物库时，由应用服务发布领域事件并使相关读取模型失效；不得由一个页面直接查找、修改另一个页面的状态。</div>
+    </section>
+
+    <section id="structure">
+      <div class="section-head"><h2>04 · 目录与模块边界</h2><p>实际开发时建议在仓库中新建独立小程序目录，保留 <code>docs/</code> 作为规格和原型来源。目录名最终以开发启动指令为准。</p></div>
+      <pre><code>miniprogram/
+├── app.ts / app.json / app.wxss
+├── pages/
+│   ├── onboarding/       # 首次设置
+│   ├── today/            # 今日计划、宏量进度与记录
+│   ├── plan/             # 周计划与版本
+│   ├── history/          # 历史列表与每日详情
+│   ├── profile/          # 参数与设置
+│   ├── record-editor/    # 手动记录与食物记录
+│   ├── adjustment/       # 调整原因、差异预览与确认
+│   └── food-library/     # 自定义食物
+├── components/           # 无业务持久化的可复用组件
+├── domain/               # 纯 TypeScript 领域逻辑
+├── application/          # 用例、命令、领域事件
+├── repositories/         # 仓储接口与本地实现
+├── storage/              # 键名、序列化、迁移、备份
+├── stores/               # 页面读取状态；不作为持久化真相
+├── types/                # 共享实体与值对象
+├── utils/                # 日期、ID、数值与格式化
+├── assets/               # 仅放最终使用的压缩资源
+└── tests/                # 领域、仓储与迁移测试</code></pre>
+      <div class="grid" style="margin-top:12px">
+        <article class="card"><h3>页面层可以做</h3><p>格式化展示、收集输入、局部交互状态、打开确认弹层、调用应用用例并呈现成功或失败反馈。</p></article>
+        <article class="card"><h3>领域层必须做</h3><p>宏量目标、热量、碳日分配、策略差异、计划版本、食物克数换算以及历史快照规则。</p></article>
+        <article class="card"><h3>仓储层必须做</h3><p>数据序列化、版本校验、原子聚合写入、软删除、迁移、备份轮换和存储异常映射。</p></article>
+      </div>
+      <div class="notice danger" style="margin-top:12px"><strong>素材约束：</strong><code>docs/assets/</code> 包含大量探索稿，不得整目录复制进小程序。首版只携带当前原型实际使用的最终 Logo 和三张压缩碳日背景图；新增素材必须先确认用途并检查包体。</div>
+    </section>
+
+    <section id="data">
+      <div class="section-head"><h2>05 · 本地数据契约</h2><p>缓存按业务聚合拆分，不允许把所有数据放进一个键。每个聚合必须有数据版本，读取时先迁移、再交给领域层。</p></div>
+      <div class="table-wrap"><table><thead><tr><th>缓存键</th><th>真实内容</th><th>写入时机</th><th>失败处理</th></tr></thead><tbody>
+        <tr><td><code>carbyday.meta</code></td><td>当前 <code>schemaVersion</code>、安装时间、最近迁移结果、最近备份时间</td><td>初始化、迁移或备份完成</td><td>无法读取时进入安全恢复流程，不直接初始化覆盖</td></tr>
+        <tr><td><code>carbyday.profile</code></td><td>当前个人参数；不保存微信昵称、头像或手机号</td><td>首次设置或用户确认修改</td><td>保留表单输入，提示重试</td></tr>
+        <tr><td><code>carbyday.macroRules</code></td><td>营养规则历史及 <code>effectiveFrom</code></td><td>用户确认规则修改</td><td>旧规则继续生效，不产生半完成状态</td></tr>
+        <tr><td><code>carbyday.schedule</code></td><td>教练基准周安排</td><td>完成首次设置或确认更新基准</td><td>不得覆盖上一份有效基准</td></tr>
+        <tr><td><code>carbyday.plan.YYYY-Www</code></td><td>某自然周的基准版本、动态版本和当前激活版本</td><td>生成周计划或确认调整</td><td>整周聚合一次写入；失败则维持旧激活版本</td></tr>
+        <tr><td><code>carbyday.records.YYYY-MM</code></td><td>某月实际饮食记录及营养快照</td><td>记录新增、编辑、软删除或撤销</td><td>月份聚合一次写入；摘要稍后重新计算</td></tr>
+        <tr><td><code>carbyday.foods</code></td><td>自定义食物及软删除标记</td><td>食物新增、编辑或删除确认</td><td>历史记录不受影响；失败保留编辑内容</td></tr>
+        <tr><td><code>carbyday.settings</code></td><td>不涉及业务真相的本地显示设置</td><td>设置发生变化</td><td>回退默认设置</td></tr>
+        <tr><td><code>carbyday.backup.latest</code></td><td>关键聚合的最近一次可恢复快照和校验信息</td><td>破坏性迁移或清空前</td><td>备份失败时阻止继续破坏性操作</td></tr>
+      </tbody></table></div>
+
+      <h3 style="margin:26px 0 12px">实体公共字段</h3>
+      <pre><code>type EntityMeta = {
+  id: string
+  createdAt: number      // Unix 毫秒
+  updatedAt: number      // Unix 毫秒
+  deletedAt?: number     // 软删除；未来同步需要
+  revision: number       // 每次有效修改递增
+  schemaVersion: number  // 实体结构版本
+}</code></pre>
+
+      <div class="grid two" style="margin-top:12px">
+        <article class="card"><h3>事实数据</h3><ul><li><code>MacroRule</code> 与生效日期</li><li><code>WeekSchedule</code> 教练基准</li><li><code>PlanVersion</code> 整周快照</li><li><code>FoodRecord</code> 实际饮食</li><li><code>CustomFood</code> 当前食物库</li></ul></article>
+        <article class="card"><h3>派生数据</h3><ul><li>今日三大营养素进度</li><li>每日与每周实际合计</li><li>热量显示</li><li>历史列表摘要</li><li>剩余周预算与调整差异</li></ul><p>派生数据可短暂缓存，但必须能由事实数据重新生成。</p></article>
+      </div>
+
+      <h3 style="margin:26px 0 12px">仓储接口基线</h3>
+      <pre><code>interface CarbyDayRepository {
+  loadProfile(): Promise&lt;Profile | null&gt;
+  saveProfile(profile: Profile): Promise&lt;void&gt;
+  listMacroRules(): Promise&lt;MacroRule[]&gt;
+  saveMacroRule(rule: MacroRule): Promise&lt;void&gt;
+  loadPlan(weekId: string): Promise&lt;WeeklyPlanAggregate | null&gt;
+  savePlan(plan: WeeklyPlanAggregate): Promise&lt;void&gt;
+  listRecords(dateRange: DateRange): Promise&lt;FoodRecord[]&gt;
+  saveRecord(record: FoodRecord): Promise&lt;void&gt;
+  deleteRecord(recordId: string, deletedAt: number): Promise&lt;void&gt;
+  listCustomFoods(options?: { includeDeleted?: boolean }): Promise&lt;CustomFood[]&gt;
+  saveCustomFood(food: CustomFood): Promise&lt;void&gt;
+  exportSnapshot(): Promise&lt;VersionedBackup&gt;
+}</code></pre>
+
+      <div class="notice" style="margin-top:12px"><strong>迁移纪律：</strong>任何结构变更必须提高 <code>schemaVersion</code> 并增加单向迁移函数和测试。读取失败时不得把损坏数据误判为“首次使用”并静默覆盖；应保留原始值、记录失败原因并提供恢复或清空选择。</div>
+    </section>
+
+    <section id="domain">
+      <div class="section-head"><h2>06 · 领域实现不变量</h2><p>这些规则直接来自产品规格。实现可以不同，但结果和用户可见行为不得不同。</p></div>
+      <div class="grid">
+        <article class="card decision"><h3>宏量目标</h3><ul><li>蛋白质每日固定为体重 × 蛋白质倍数。</li><li>碳水、脂肪先计算周总量，再按碳日类型和实际天数反向分配。</li><li>热量只由三大营养素换算，不保存独立固定目标。</li><li>高、中、低任一类型为 0 天时阻止生成计划。</li></ul></article>
+        <article class="card decision"><h3>实际记录</h3><ul><li>只按时间展示，不使用餐次分类。</li><li>记录保存创建当时的食物与营养快照。</li><li>修改碳日不改写既有记录。</li><li>删除采用软删除，并提供 4.5 秒撤销。</li></ul></article>
+        <article class="card decision"><h3>计划版本</h3><ul><li>教练基准版本不可覆盖。</li><li>调整前只计算预览，不写入正式计划。</li><li>确认后创建新的动态版本。</li><li>动态版本保存原因、策略与整周快照。</li></ul></article>
+        <article class="card decision"><h3>规则更新</h3><ul><li>保存明确的生效日期。</li><li>只重算生效日之后的目标。</li><li>历史目标快照保持不变。</li><li>失败时维持旧规则有效。</li></ul></article>
+        <article class="card decision"><h3>自定义食物</h3><ul><li>营养值以每 100g 保存。</li><li>记录时按实际克数换算。</li><li>编辑只影响之后新增记录。</li><li>删除后历史条目仍可读取。</li></ul></article>
+        <article class="card decision"><h3>日期与周</h3><ul><li>业务日期使用设备本地日历。</li><li>自然周从周一开始。</li><li>不得用 UTC 字符串直接截取业务日期。</li><li>计划版本以 <code>weekId</code> 隔离。</li></ul></article>
+      </div>
+
+      <h3 style="margin:26px 0 12px">调整碳日状态机</h3>
+      <div class="flow"><div class="step"><b>选择非当前类型</b>候选项必须过滤当前类型</div><div class="step"><b>填写调整原因</b>只使用用户自定义文本</div><div class="step"><b>计算差异预览</b>不得写入正式计划</div><div class="step"><b>选择调整策略</b>重分配、交换或只改今天</div><div class="step"><b>确认生成版本</b>一次性保存整周动态版本</div></div>
+      <div class="notice danger" style="margin-top:12px"><strong>禁止的捷径：</strong>不得在用户点击新类型时立即改变未来计划；不得直接修改基准计划对象；不得通过重新生成历史记录来“同步”新目标；不得在保存失败时显示成功状态。</div>
+    </section>
+
+    <section id="scope">
+      <div class="section-head"><h2>07 · P0 范围与延后项</h2><p>P0 的目标是一个可以在单台设备长期使用、断网可用并能验证核心价值的本地产品，而不是只有页面跳转的演示壳。</p></div>
+      <div class="table-wrap"><table><thead><tr><th>模块</th><th>P0 必须完成</th><th>P1 或更后</th><th>P0 完成标志</th></tr></thead><tbody>
+        <tr><td>首次设置</td><td>身体参数、三项倍数、七日安排、最终预览、生成首周计划</td><td>云端配置模板、教练远程下发</td><td>退出重进后设置和目标一致</td></tr>
+        <tr><td>今日</td><td>今日类型、目标、宏量进度、实际记录、调整入口</td><td>订阅提醒、智能建议</td><td>新增或删除记录后立即准确重算</td></tr>
+        <tr><td>饮食记录</td><td>手动营养、按食物克数、编辑、删除、撤销</td><td>扫码、图片识别、公共食物 API</td><td>所有记录按时间展示并保存快照</td></tr>
+        <tr><td>计划</td><td>七日计划、基准/动态版本、每日宏量目标</td><td>多人协作、云端教练后台</td><td>版本可区分，基准不被覆盖</td></tr>
+        <tr><td>动态调整</td><td>原因、差异、三种策略、确认生成版本</td><td>AI 自动选择策略</td><td>确认前无正式写入，确认后跨页面一致</td></tr>
+        <tr><td>历史</td><td>日期倒序、每日详情、调整标记、目标快照</td><td>趋势图、周报</td><td>后续参数变化不影响历史</td></tr>
+        <tr><td>食物库</td><td>新增、编辑、删除、自定义食物快照</td><td>云食物库与共享</td><td>编辑和删除只影响未来选择</td></tr>
+        <tr><td>数据管理</td><td>版本迁移、清空确认、本地 JSON 导出</td><td>备份导入、自动云同步</td><td>破坏性操作前可保留数据副本</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="roadmap">
+      <div class="section-head"><h2>08 · 开发路线与里程碑</h2><p>以一名熟悉微信小程序的开发者全职投入估算。认证与备案属于外部流程，应从开发第一周并行准备，但不计入纯开发工时。</p></div>
+      <div class="roadmap">
+        <article class="week"><div class="week-tag">第 1 周</div><div><h3>工程基线与纵向闭环</h3><ul><li>建立原生 TypeScript 工程和检查命令。</li><li>迁移 Design Token、基础布局和反馈组件。</li><li>完成数据类型、仓储接口、键名和迁移框架。</li><li>实现宏量计算及单元测试。</li><li>打通首次设置 → 今日目标 → 重启恢复。</li></ul></div><div class="exit"><b>退出标准</b><p>真机完成首次设置；强制关闭后重新进入，计划与目标仍一致。</p></div></article>
+        <article class="week"><div class="week-tag">第 2 周</div><div><h3>今日执行与记录</h3><ul><li>今日计划卡、宏量进度和剩余量。</li><li>手动记录和按食物克数记录。</li><li>记录编辑、删除二次确认和撤销。</li><li>每日汇总与热量重算。</li><li>空状态、输入异常和保存失败反馈。</li></ul></div><div class="exit"><b>退出标准</b><p>用户可以离线完整记录一天饮食；所有进度和历史摘要由记录准确派生。</p></div></article>
+        <article class="week"><div class="week-tag">第 3 周</div><div><h3>计划、历史与食物库</h3><ul><li>七日计划与每日目标。</li><li>历史列表和每日详情。</li><li>自定义食物增删改和软删除。</li><li>食物、目标与营养快照。</li><li>宏量规则生效日期与未来重算。</li></ul></div><div class="exit"><b>退出标准</b><p>更改参数或食物后，未来数据更新，历史记录和目标快照保持不变。</p></div></article>
+        <article class="week"><div class="week-tag">第 4 周</div><div><h3>动态调整与内部体验</h3><ul><li>非当前类型选择和原因输入。</li><li>今日前后、剩余周预算和受影响日期差异。</li><li>重分配、交换和只改今天三种策略。</li><li>确认生成动态版本。</li><li>今日、计划和历史的领域事件同步。</li></ul></div><div class="exit"><b>里程碑 M1</b><p>核心差异化任务闭环，形成可交付给内部体验者的完整版本。</p></div></article>
+        <article class="week"><div class="week-tag">第 5 周</div><div><h3>数据韧性与发布候选</h3><ul><li>本地 JSON 导出和清空前备份。</li><li>存储损坏、版本迁移和空间不足处理。</li><li>iOS、Android 主流机型回归。</li><li>包体、启动、长列表与输入性能检查。</li><li>隐私指引、服务类目和提审文案准备。</li></ul></div><div class="exit"><b>里程碑 RC1</b><p>全部 P0 验收通过，形成可提交微信审核的发布候选版本。</p></div></article>
+        <article class="week"><div class="week-tag">第 6 周</div><div><h3>缓冲、审核反馈与发布回归</h3><ul><li>处理微信审核或真机兼容反馈。</li><li>修复首批体验者阻断问题。</li><li>完整回归首次设置、记录、调整和历史。</li><li>冻结发布数据版本和迁移脚本。</li></ul></div><div class="exit"><b>里程碑 V1</b><p>所有阻断级问题关闭；是否正式发布仍由用户明确决定。</p></div></article>
+      </div>
+
+      <h3 style="margin:26px 0 12px">任务依赖顺序</h3>
+      <div class="table-wrap"><table><thead><tr><th>工作包</th><th>依赖</th><th>可并行内容</th><th>禁止跳过</th></tr></thead><tbody>
+        <tr><td><code>MP-00</code> 工程与 Token</td><td>现有设计系统</td><td>账号注册、认证与备案材料</td><td>TypeScript 检查、真机基线</td></tr>
+        <tr><td><code>MP-01</code> 领域计算</td><td>产品计算规则</td><td>基础组件</td><td>边界与舍入测试</td></tr>
+        <tr><td><code>MP-02</code> 仓储与迁移</td><td>实体类型</td><td>页面静态结构</td><td>版本、失败恢复、聚合写入</td></tr>
+        <tr><td><code>MP-03</code> 首次设置与今日</td><td>MP-01、MP-02</td><td>反馈组件</td><td>重启恢复验证</td></tr>
+        <tr><td><code>MP-04</code> 记录、历史、食物</td><td>MP-02、MP-03</td><td>计划静态展示</td><td>历史快照和删除撤销</td></tr>
+        <tr><td><code>MP-05</code> 动态计划</td><td>MP-01、MP-03、MP-04</td><td>差异组件</td><td>预览与确认分离</td></tr>
+        <tr><td><code>MP-06</code> 备份与发布质量</td><td>全部核心数据实体</td><td>隐私与提审材料</td><td>迁移测试、全流程回归</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="quality">
+      <div class="section-head"><h2>09 · 测试与完成定义</h2><p>“页面能打开”不等于完成。每个功能必须同时满足逻辑、持久化、反馈、跨页面同步和真机表现。</p></div>
+      <div class="grid">
+        <article class="card"><h3>领域单元测试</h3><ul><li>周总量与日目标计算</li><li>类型天数与舍入边界</li><li>三种调整策略差异</li><li>食物克数与热量换算</li><li>历史目标快照</li><li>本地日期和跨周</li></ul></article>
+        <article class="card"><h3>仓储与迁移测试</h3><ul><li>空仓储首次启动</li><li>写入后重启恢复</li><li>软删除与撤销</li><li>旧版本升级</li><li>损坏数据不被覆盖</li><li>导出内容可校验</li></ul></article>
+        <article class="card"><h3>任务流回归</h3><ul><li>首次设置完整顺序</li><li>新增、编辑、删除记录</li><li>修改规则只影响未来</li><li>食物编辑不改历史</li><li>调整先预览再确认</li><li>基准与动态版本可区分</li></ul></article>
+      </div>
+
+      <h3 style="margin:26px 0 12px">发布候选必须全部通过</h3>
+      <div class="checklist">
+        <div class="check">首次设置完成后，目标计算与最终预览一致。</div>
+        <div class="check">强制关闭小程序再进入，所有已保存数据仍然存在。</div>
+        <div class="check">切换当天碳日后，已有饮食记录数量和内容不变。</div>
+        <div class="check">今日和本周目标同步，蛋白质目标保持固定。</div>
+        <div class="check">未来计划在用户确认之前没有正式改变。</div>
+        <div class="check">基准计划始终可查看，不被动态版本覆盖。</div>
+        <div class="check">编辑或删除自定义食物不改写历史记录。</div>
+        <div class="check">删除记录和食物均有二次确认，记录支持 4.5 秒撤销。</div>
+        <div class="check">保存失败保留全部输入，不显示伪成功反馈。</div>
+        <div class="check">数据结构升级具有迁移测试，不通过时可以恢复。</div>
+        <div class="check">断网不影响首次设置后的核心记录与计划功能。</div>
+        <div class="check">触控区、按钮、语义状态与视觉规范一致。</div>
+        <div class="check">不申请手机号、相册、定位等非必要权限。</div>
+        <div class="check">只打包最终使用的压缩素材，未携带探索稿。</div>
+      </div>
+
+      <div class="notice" style="margin-top:12px"><strong>每个工作包的 Definition of Done：</strong>实现完成；类型检查通过；相关单元测试通过；微信开发者工具无阻断错误；至少一台 iOS 和一台 Android 真机验证；相关任务流回归通过；未决假设以中文 <code>TODO</code> 标注；交付说明列出文件、验证方式和剩余风险。</div>
+    </section>
+
+    <section id="agents">
+      <div class="section-head"><h2>10 · 后续 Agent 执行规则</h2><p>本节用于减少重复决策和无关重构。进入小程序开发的 Agent 必须先完成以下读取和核对。</p></div>
+      <div class="grid two">
+        <article class="card decision"><h3>开始工作前</h3><ol><li>读取用户当前指令。</li><li>读取 <a href="product-spec.html">产品功能规格</a> 和相关 <a href="interaction-spec.html">交互规格</a>。</li><li>读取本技术方案相关章节。</li><li>核对 <a href="development-handoff.html">组件与数据交付说明</a>。</li><li>需要视觉实现时再读取 <a href="design-system.html">视觉设计系统</a> 和原型。</li><li>检查工作树，保留用户已有修改。</li></ol></article>
+        <article class="card prohibited"><h3>不得自行改变</h3><ul><li>本地版升级为云端版。</li><li>原生小程序改为跨端框架。</li><li>增加登录、支付、AI、社交或后台。</li><li>用重新计算覆盖历史快照。</li><li>取消动态调整的预览与确认。</li><li>为了测试方便提交、推送或发布。</li></ul></article>
+        <article class="card"><h3>实施方式</h3><ul><li>优先完成一个可验证的纵向任务流。</li><li>页面、领域和仓储分层修改。</li><li>新规则先补测试，再接入页面。</li><li>每次存储结构变化必须有迁移。</li><li>保持小步、连贯，避免无关重构。</li><li>演示数据明确标注，不当作真实用户数据。</li></ul></article>
+        <article class="card"><h3>交付报告</h3><ul><li>先说明实际完成结果。</li><li>列出修改的本地文件。</li><li>列出运行过的检查和真机范围。</li><li>说明哪些仍是演示或待确认。</li><li>说明是否涉及数据结构升级。</li><li>不得声称完成未实际执行的审核或发布。</li></ul></article>
+      </div>
+
+      <h3 style="margin:26px 0 12px">变更控制</h3>
+      <div class="table-wrap"><table><thead><tr><th>变更类型</th><th>Agent 可直接执行</th><th>必须请求用户确认</th></tr></thead><tbody>
+        <tr><td>实现细节</td><td>不改变行为的函数拆分、命名、测试补充和性能优化</td><td>更换框架、状态管理或存储方案</td></tr>
+        <tr><td>数据结构</td><td>向后兼容字段、明确迁移和测试</td><td>删除历史字段、无法恢复的迁移、改变数据保留规则</td></tr>
+        <tr><td>产品范围</td><td>修复与规格不一致的行为</td><td>新增、删减或合并产品能力</td></tr>
+        <tr><td>外部状态</td><td>只读检查和本地验证</td><td>认证、备案、提交审核、购买资源、部署或发布</td></tr>
+        <tr><td>Git</td><td>查看状态与差异</td><td>创建分支、提交、推送或改写历史，除非用户已明确授权</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="migration">
+      <div class="section-head"><h2>11 · 未来云同步迁移边界</h2><p>首版不实现云同步，但数据设计必须避免把未来迁移变成整套重写。下列只是兼容性约束，不是当前开发范围。</p></div>
+      <div class="flow"><div class="step"><b>用户主动选择</b>明确告知同步内容和隐私影响</div><div class="step"><b>建立微信身份</b>通过 OpenID 映射云端用户</div><div class="step"><b>上传本地快照</b>校验版本和完整性后导入</div><div class="step"><b>处理首次合并</b>依据 ID、修订号和更新时间判断</div><div class="step"><b>切换双层仓储</b>云端为主，本地作为离线副本</div></div>
+      <div class="grid" style="margin-top:12px">
+        <article class="card"><h3>首版需要保留</h3><ul><li>稳定实体 ID</li><li><code>updatedAt</code> 与 <code>revision</code></li><li><code>deletedAt</code> 软删除</li><li>版本化导出格式</li><li>仓储接口</li></ul></article>
+        <article class="card"><h3>首版不需要实现</h3><ul><li>同步队列</li><li>自动重试</li><li>登录态</li><li>冲突解决界面</li><li>云端权限规则</li></ul></article>
+        <article class="card"><h3>上云前必须新增</h3><ul><li>单独同意与隐私告知</li><li>用户级访问控制</li><li>数据删除与导出请求</li><li>备份恢复和监控</li><li>同步冲突策略</li></ul></article>
+      </div>
+      <div class="notice mint" style="margin-top:12px"><strong>升级触发条件：</strong>只有当真实用户明确需要换机恢复、多设备同步或云端备份，并且产品留存值得承担合规与运维成本时，才进入云端方案评审。</div>
+    </section>
+
+    <section id="todos">
+      <div class="section-head"><h2>12 · 待确认事项与记录</h2><p>这些内容不能由后续 Agent 静默决定。若实现触及，必须保留 TODO 或向用户请求方向。</p></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>待确认事项</th><th>当前低风险假设</th><th>触发确认时机</th></tr></thead><tbody>
+        <tr><td><code>TODO-T01</code></td><td>个人、个体工商户或企业主体</td><td>不写死主体能力，P0 不使用支付</td><td>注册小程序账号之前</td></tr>
+        <tr><td><code>TODO-T02</code></td><td>体重和三项倍数的最终输入范围</td><td>沿用原型演示范围，并在界面标记为待确认</td><td>实现生产级表单校验之前</td></tr>
+        <tr><td><code>TODO-T03</code></td><td>导出备份的文件命名和分享路径</td><td>使用日期、应用名和数据版本；不包含明文个人参数摘要</td><td>实现数据导出工作包时</td></tr>
+        <tr><td><code>TODO-T04</code></td><td>是否在 P1 支持备份导入</td><td>P0 只导出，不承诺恢复入口</td><td>内部体验后评估数据丢失风险</td></tr>
+        <tr><td><code>TODO-T05</code></td><td>微信服务类目与最终审核文案</td><td>定位为饮食记录与计划管理工具，不使用医疗诊断表达</td><td>提交备案和审核之前</td></tr>
+      </tbody></table></div>
+      <div class="notice danger" style="margin-top:12px"><strong>健康信息边界：</strong>产品不得扩展为医疗诊断、治疗建议、特殊疾病饮食处方或极端补偿工具。若未来上云保存可能构成敏感个人信息的内容，必须重新进行隐私、权限、删除和安全方案评审。</div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>13 · 关联交付物</h2><p>后续实施应通过这些文件追溯产品、交互、视觉与原型依据。技术方案不得脱离它们单独演进。</p></div>
+      <div class="links">
+        <a href="product-spec.html">产品功能规格</a>
+        <a href="interaction-spec.html">交互规格</a>
+        <a href="development-handoff.html">组件与数据交付说明</a>
+        <a href="carbyday-v2-prototype.html">P0 可交互原型</a>
+        <a href="design-system.html">视觉设计系统</a>
+        <a href="image-asset-spec.html">图片物料规范</a>
+        <a href="design-completion-checklist.html">设计完成度清单</a>
+      </div>
+    </section>
+
+    <p class="foot">文档状态：V1.0 技术决策基线。适用于 CarbyDay 微信小程序本地版 P0。若用户改变目标平台、要求云同步或确认进入真实开发，应在保留本文件历史语义的前提下新增版本记录，不直接覆盖已发布的数据契约和产品不变量。</p>
+  </main>
+</body>
+</html>
