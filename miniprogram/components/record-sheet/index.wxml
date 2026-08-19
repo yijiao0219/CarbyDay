@@ -1,0 +1,91 @@
+<view wx:if="{{visible}}" class="record-sheet-layer">
+  <view class="record-sheet-mask" aria-hidden="true" bindtap="requestClose" catchtouchmove="stopEvent"></view>
+  <view class="record-sheet-panel {{mode}} {{isEditing ? 'editing' : 'creating'}}" aria-role="dialog" aria-label="{{isEditing ? '编辑饮食记录' : '添加饮食记录'}}" catchtap="stopEvent">
+    <view class="sheet-handle" aria-hidden="true"></view>
+
+    <view class="sheet-header">
+      <text class="sheet-title">{{mode === 'manual' ? (isEditing ? '编辑营养素' : '手动营养素') : (isEditing ? '编辑食物记录' : '按食材记录')}}</text>
+      <text class="sheet-copy">{{mode === 'manual' ? '热量将根据三大营养素自动换算，保存后立即更新今日进度。' : '营养数据按每 100g 快照保存；之后编辑食物不会改写历史记录。'}}</text>
+    </view>
+
+    <scroll-view class="sheet-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view class="sheet-scroll-content">
+        <view wx:if="{{mode === 'manual'}}" class="manual-form">
+          <view class="record-field time-field">
+            <text class="record-label">记录时间</text>
+            <picker mode="time" value="{{recordTime}}" bindchange="onTimeChange">
+              <view class="record-input-shell time-input {{recordTimeError ? 'has-error' : ''}}">
+                <text class="time-value">{{recordTime}}</text>
+                <text class="time-icon" aria-hidden="true">◷</text>
+              </view>
+            </picker>
+            <text wx:if="{{recordTimeError}}" class="field-error">{{recordTimeError}}</text>
+          </view>
+
+          <view class="manual-grid">
+            <view class="record-field compact-field">
+              <text class="record-label">碳水 · g</text>
+              <view class="record-input-shell {{manualErrors.carbGrams ? 'has-error' : ''}}"><input type="digit" value="{{manual.carbGrams}}" focus="{{focusedField === 'carbGrams'}}" data-field="carbGrams" bindinput="onMacroInput" bindblur="onMacroBlur" aria-label="碳水克数，必填" /></view>
+              <text wx:if="{{manualErrors.carbGrams}}" class="field-error">{{manualErrors.carbGrams}}</text>
+            </view>
+            <view class="record-field compact-field">
+              <text class="record-label">蛋白质 · g</text>
+              <view class="record-input-shell {{manualErrors.proteinGrams ? 'has-error' : ''}}"><input type="digit" value="{{manual.proteinGrams}}" focus="{{focusedField === 'proteinGrams'}}" data-field="proteinGrams" bindinput="onMacroInput" bindblur="onMacroBlur" aria-label="蛋白质克数，必填" /></view>
+              <text wx:if="{{manualErrors.proteinGrams}}" class="field-error">{{manualErrors.proteinGrams}}</text>
+            </view>
+            <view class="record-field compact-field">
+              <text class="record-label">脂肪 · g</text>
+              <view class="record-input-shell {{manualErrors.fatGrams ? 'has-error' : ''}}"><input type="digit" value="{{manual.fatGrams}}" focus="{{focusedField === 'fatGrams'}}" data-field="fatGrams" bindinput="onMacroInput" bindblur="onMacroBlur" aria-label="脂肪克数，必填" /></view>
+              <text wx:if="{{manualErrors.fatGrams}}" class="field-error">{{manualErrors.fatGrams}}</text>
+            </view>
+          </view>
+
+          <view class="record-preview manual-preview">
+            <text class="preview-title">预计热量 {{preview.calories}} kcal</text>
+            <text class="preview-copy">碳水与蛋白质按 4 kcal/g，脂肪按 9 kcal/g 换算。</text>
+          </view>
+        </view>
+
+        <view wx:elif="{{mode === 'food'}}" class="food-form">
+          <view class="record-field food-picker-field">
+            <text class="record-label">选择食物</text>
+            <picker mode="selector" range="{{foods}}" range-key="name" value="{{selectedFoodIndex}}" bindchange="onFoodPickerChange">
+              <view class="record-input-shell selector-input">
+                <view class="selector-copy"><text class="selector-value">{{selectedFoodName}}</text><text class="selector-meta">{{selectedFoodMacroLine}}</text></view>
+                <text class="selector-arrow" aria-hidden="true">›</text>
+              </view>
+            </picker>
+          </view>
+
+          <view class="food-grid">
+            <view class="record-field compact-field">
+              <text class="record-label">实际重量 · g</text>
+              <view class="record-input-shell {{gramsError ? 'has-error' : ''}}"><input type="digit" value="{{grams}}" focus="{{focusedField === 'grams'}}" bindinput="onGramsInput" bindblur="onGramsBlur" aria-label="实际食物重量，必填" /></view>
+              <text wx:if="{{gramsError}}" class="field-error">{{gramsError}}</text>
+            </view>
+            <view class="record-field compact-field">
+              <text class="record-label">记录时间</text>
+              <picker mode="time" value="{{recordTime}}" bindchange="onTimeChange">
+                <view class="record-input-shell time-input {{recordTimeError ? 'has-error' : ''}}"><text class="time-value">{{recordTime}}</text><text class="time-icon" aria-hidden="true">◷</text></view>
+              </picker>
+              <text wx:if="{{recordTimeError}}" class="field-error">{{recordTimeError}}</text>
+            </view>
+          </view>
+
+          <view class="record-preview food-preview">
+            <view class="preview-head"><text class="preview-title">{{preview.foodTitle}}</text><text class="preview-calories">{{preview.calories}} kcal</text></view>
+            <text class="preview-copy">碳水 {{preview.carb}}g · 蛋白质 {{preview.protein}}g · 脂肪 {{preview.fat}}g</text>
+          </view>
+        </view>
+
+        <view wx:if="{{formError}}" class="sheet-form-error" role="alert">{{formError}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="sheet-actions">
+      <view class="sheet-action primary {{saving ? 'disabled' : ''}}" hover-class="button-pressed" bindtap="saveRecord" role="button" aria-label="{{isEditing ? '保存修改' : '保存记录'}}">{{saving ? '正在保存' : (isEditing ? '保存修改' : '保存记录')}}</view>
+      <view wx:if="{{isEditing}}" class="sheet-action danger" hover-class="button-pressed" bindtap="requestDelete" role="button" aria-label="删除这条记录">删除这条记录</view>
+      <view class="sheet-action cancel" hover-class="button-pressed" bindtap="requestClose" role="button" aria-label="取消">取消</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,120 @@
+export const SCHEMA_VERSION = 1 as const
+
+export type DayType = 'high' | 'mid' | 'low'
+
+export interface EntityMeta {
+  id: string
+  schemaVersion: number
+  revision: number
+  createdAt: number
+  updatedAt: number
+  deletedAt?: number
+}
+
+export interface Profile extends EntityMeta {
+  weightKg: number
+}
+
+export interface DistributionShares {
+  high: number
+  mid: number
+  low: number
+}
+
+export interface MacroRules extends EntityMeta {
+  carbGramsPerKg: number
+  proteinGramsPerKg: number
+  fatGramsPerKg: number
+  carbShares: DistributionShares
+  fatShares: DistributionShares
+}
+
+export interface ScheduleDay {
+  weekday: number
+  dayType: DayType
+}
+
+export interface WeekSchedule extends EntityMeta {
+  weekStartsOn: 1
+  days: ScheduleDay[]
+}
+
+export interface MacroTargets {
+  carbGrams: number
+  proteinGrams: number
+  fatGrams: number
+  calories: number
+}
+
+export interface MacroValues {
+  carbGrams: number
+  proteinGrams: number
+  fatGrams: number
+  calories: number
+}
+
+export interface FoodDefinition {
+  id: string
+  name: string
+  per100g: MacroValues
+  source: 'preset' | 'custom'
+}
+
+export interface FoodSnapshot {
+  foodId: string
+  name: string
+  per100g: MacroValues
+  source: 'preset' | 'custom'
+}
+
+export interface FoodRecord extends EntityMeta {
+  date: string
+  recordedAt: number
+  source: 'manual' | 'food'
+  displayName: string
+  amountGrams?: number
+  macros: MacroValues
+  foodSnapshot?: FoodSnapshot
+  targetSnapshot: MacroTargets
+}
+
+export interface RecordsMonth {
+  schemaVersion: number
+  yearMonth: string
+  records: FoodRecord[]
+}
+
+export interface DayTypeTargets {
+  high: MacroTargets
+  mid: MacroTargets
+  low: MacroTargets
+}
+
+export interface DayPlan {
+  date: string
+  weekday: number
+  dayType: DayType
+  targets: MacroTargets
+}
+
+export interface WeeklyPlan extends EntityMeta {
+  weekId: string
+  source: 'baseline' | 'dynamic'
+  versionNo: number
+  status: 'active' | 'superseded'
+  days: DayPlan[]
+}
+
+export interface AppMeta {
+  schemaVersion: number
+  installedAt: number
+  setupCompletedAt: number
+}
+
+export interface InitialSetupBundle {
+  meta: AppMeta
+  profile: Profile
+  macroRules: MacroRules
+  schedule: WeekSchedule
+  plan: WeeklyPlan
+}

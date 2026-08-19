@@ -9,7 +9,7 @@
   </style>
 </head>
 <body><main class="page">
-  <header class="topbar"><div class="brand"><img src="assets/carbyday-logo-mark-v1.svg" alt="">碳寻 · CarbyDay</div><div class="version">开发交付说明 V1.1 · 2026.08</div></header>
+  <header class="topbar"><div class="brand"><img src="assets/carbyday-logo-mark-v1.svg" alt="">碳寻 · CarbyDay</div><div class="version">开发交付说明 V1.4 · 2026.08</div></header>
   <section class="hero"><div class="kicker">COMPONENT & DATA HANDOFF</div><h1>从设计状态到<br>可实现的系统规则</h1><p>本文件将 P0 原型中的视觉 Token、组件职责、数据实体和同步关系映射为开发可直接讨论的结构。它不指定技术框架或后端实现，只固定已经通过设计验证的行为边界。</p><div class="meta"><span>逻辑宽度：375–430px</span><span>基准画板：390 × 844px</span><span>最小触控区：44 × 44px</span><span>状态不可只依赖颜色</span></div></section>
 
   <section><div class="section-head"><h2>01 · 核心 Design Token</h2><p>Token 名称可映射到 CSS Variables、微信小程序样式变量或原生主题系统；数值是当前设计基线。</p></div>
@@ -76,5 +76,16 @@
   </section>
 
   <section><div class="section-head"><h2>07 · 开发验收入口</h2><p>以下文档共同构成当前阶段交付。产品行为按产品规格、交互规格与原型追溯；微信小程序本地版的技术实现以专门技术方案为基线。</p></div><div class="links"><a href="product-spec.html">产品功能规格</a><a href="interaction-spec.html">交互规格</a><a href="miniprogram-local-technical-plan.html">小程序本地版技术方案</a><a href="carbyday-v2-prototype.html">P0 可交互原型</a><a href="design-system.html">视觉设计系统</a><a href="image-asset-spec.html">图片物料规范</a><a href="design-completion-checklist.html">设计完成度清单</a></div></section>
-  <p class="foot">本文件属于阶段一设计交付，本身不指定技术框架或持久化实现。已采纳的微信小程序本地版技术栈、数据契约、开发路线和测试门槛见《小程序本地版技术方案》；实施时不得改变本文件固定的产品不变量。</p>
+
+  <section><div class="section-head"><h2>08 · 当前开发落点</h2><p>2026-08-19 已完成第 1 步工程闭环，并进入第 2 周“今日执行与记录”。本节记录实际落盘状态，后续 Agent 不应把当前实现误当成完整 P0。</p></div>
+    <div class="grid">
+      <article class="card"><h3>已落盘</h3><ul><li><code>MP-00</code> 原生 TypeScript 小程序工程与 Design Token。</li><li><code>MP-01</code> 宏量目标、热量、本地日期、周计划和食物克数换算纯函数。</li><li><code>MP-02</code> 仓储接口、微信异步存储、版本检查、首次设置回滚和按月记录聚合。</li><li><code>MP-03</code> 首次设置 → 今日目标 → 重启恢复。</li><li><code>MP-04a</code> 手动／食物记录、进度、编辑、软删除、4.5 秒撤销与快照。</li></ul></article>
+      <article class="card"><h3>代码入口</h3><ul><li><code>domain/food-records.ts</code>：记录、食物换算、汇总、进度与软删除。</li><li><code>application/food-record-service.ts</code>：新增、编辑、删除和撤销用例。</li><li><code>repositories/local-repository.ts</code>：<code>records.YYYY-MM</code> 聚合读写。</li><li><code>components/record-sheet/</code>：今日页内复用的新增／编辑底部半浮层，不创建新路由。</li><li><code>pages/today/</code>：实时进度、时间列表与记录管理。</li></ul></article>
+      <article class="card"><h3>下一工作包</h3><p>按路线进入第 3 周 <code>MP-04b</code>：七日计划、历史列表与详情、正式自定义食物库及未来／历史快照验证。不得在 <code>TODO-T06</code> 未确认时把演示食物数据表述为正式数据库，也不得直接跳到动态计划。</p></article>
+    </div>
+    <div class="notice" style="margin-top:14px"><strong>本地运行：</strong>仓库根目录执行 <code>pnpm install</code> 和 <code>pnpm run check</code>；微信开发者工具导入仓库根目录，工具按 <code>project.config.json</code> 读取 <code>miniprogram/</code>。项目 AppID 已配置；<code>project.private.config.json</code> 属于本机私有配置，不纳入版本库。</div>
+    <div class="notice danger" style="margin-top:10px"><strong>验收边界：</strong>类型检查与 18 项单元测试已通过；微信开发者工具已完成首次设置三步、今日页、饮食记录半浮层与删除撤销反馈的页面编译和视觉检查。完整交互回归、重启恢复及 iOS/Android 真机仍待验证。<code>TODO-T02</code> 输入上限与 <code>TODO-T06</code> 正式食物数据来源仍待确认。</div>
+  </section>
+
+  <p class="foot">本文件最初来源于阶段一设计交付，现已增加开发落点记录。已采纳的微信小程序本地版技术栈、数据契约、开发路线和测试门槛见《小程序本地版技术方案》；实施时不得改变本文件固定的产品不变量。</p>
 </main></body></html>

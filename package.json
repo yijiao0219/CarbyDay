@@ -1,0 +1,18 @@
+{
+  "name": "carbyday-miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CarbyDay（碳寻）本地优先微信小程序",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "pnpm run typecheck && pnpm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "miniprogram-api-typings": "^5.2.3",
+    "tsx": "^4.23.12",
+    "typescript": "^7.0.2"
+  }
+}

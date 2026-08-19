@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/onboarding/index",
+    "pages/today/index"
+  ],
+  "window": {
+    "backgroundColor": "#F8FAF7",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#F8FAF7",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "碳寻",
+    "navigationStyle": "custom"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

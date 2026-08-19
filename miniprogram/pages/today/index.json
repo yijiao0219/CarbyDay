@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "record-sheet": "/components/record-sheet/index"
+  }
+}

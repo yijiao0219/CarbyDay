@@ -269,10 +269,10 @@
 │   ├── plan/             # 周计划与版本
 │   ├── history/          # 历史列表与每日详情
 │   ├── profile/          # 参数与设置
-│   ├── record-editor/    # 手动记录与食物记录
 │   ├── adjustment/       # 调整原因、差异预览与确认
 │   └── food-library/     # 自定义食物
-├── components/           # 无业务持久化的可复用组件
+├── components/
+│   └── record-sheet/     # 今日页内的手动／食物记录半浮层
 ├── domain/               # 纯 TypeScript 领域逻辑
 ├── application/          # 用例、命令、领域事件
 ├── repositories/         # 仓储接口与本地实现
@@ -458,6 +458,7 @@
         <tr><td><code>TODO-T03</code></td><td>导出备份的文件命名和分享路径</td><td>使用日期、应用名和数据版本；不包含明文个人参数摘要</td><td>实现数据导出工作包时</td></tr>
         <tr><td><code>TODO-T04</code></td><td>是否在 P1 支持备份导入</td><td>P0 只导出，不承诺恢复入口</td><td>内部体验后评估数据丢失风险</td></tr>
         <tr><td><code>TODO-T05</code></td><td>微信服务类目与最终审核文案</td><td>定位为饮食记录与计划管理工具，不使用医疗诊断表达</td><td>提交备案和审核之前</td></tr>
+        <tr><td><code>TODO-T06</code></td><td>正式预设食物清单、营养数据来源与审核口径</td><td>第 2 周只使用明确标注的演示占位数据验证克数换算和快照，不对外声称为准确食物数据库</td><td>实现第 3 周正式食物库之前</td></tr>
       </tbody></table></div>
       <div class="notice danger" style="margin-top:12px"><strong>健康信息边界：</strong>产品不得扩展为医疗诊断、治疗建议、特殊疾病饮食处方或极端补偿工具。若未来上云保存可能构成敏感个人信息的内容，必须重新进行隐私、权限、删除和安全方案评审。</div>
     </section>

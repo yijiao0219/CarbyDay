@@ -1,0 +1,92 @@
+<view class="screen today-screen">
+  <view class="page-atmosphere" aria-hidden="true"></view>
+
+  <view wx:if="{{loading}}" class="page-feedback">正在读取本地计划…</view>
+
+  <view wx:elif="{{error}}" class="page-feedback error-state">
+    <view><text>{{error}}</text><button class="secondary-button" hover-class="button-pressed" bindtap="retry">重新读取</button></view>
+  </view>
+
+  <block wx:elif="{{hasPlan}}">
+    <view class="brand-row">
+      <image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image>
+      <text class="brand-name">碳寻</text>
+      <text class="brand-divider">｜</text>
+      <text class="brand-en">CarbyDay</text>
+    </view>
+
+    <view class="today-date">
+      <text>{{dateLabel}}</text>
+      <text class="weekday">{{weekdayLabel}}</text>
+    </view>
+
+    <view class="day-card {{type}}">
+      <image class="day-card-background" src="{{heroBackground}}" mode="aspectFill" aria-hidden="true"></image>
+      <view class="day-card-wash" aria-hidden="true"></view>
+      <view class="day-card-content">
+        <view class="day-type">{{typeLabel}}</view>
+        <view class="hero-adjust-hit" hover-class="button-pressed" bindtap="onAdjustToday" role="button" aria-label="调整今日碳日类型">
+          <view class="hero-adjust"><text>调整类型</text><text class="adjust-arrow">›</text></view>
+        </view>
+        <view class="type-note">{{typeNote}}</view>
+      </view>
+    </view>
+
+    <view class="section-title intake-title">
+      <text>今日已摄入</text>
+      <view class="calorie-total"><b>{{actualCalories}}</b><text> / {{calories}} kcal</text></view>
+    </view>
+    <view class="calorie-track" aria-label="今日热量摄入进度">
+      <view class="calorie-fill" style="width: {{caloriePercent}}%;"></view>
+    </view>
+
+    <view class="macro-card">
+      <view wx:for="{{progressRows}}" wx:key="key" class="macro-row {{item.key}} {{item.exceeded ? 'exceeded' : ''}}">
+        <view class="macro-line">
+          <view class="macro-label"><view class="macro-dot"></view><text>{{item.label}}</text></view>
+          <view class="macro-value">
+            <b>{{item.consumed}}</b><text> / {{item.target}}g</text>
+            <text wx:if="{{item.exceeded}}" class="exceeded-copy">已超出 {{item.exceededAmount}}g</text>
+          </view>
+        </view>
+        <view class="macro-track"><view class="macro-fill" style="width: {{item.percent}}%;"></view></view>
+      </view>
+    </view>
+
+    <view class="section-title records-title">
+      <text>饮食记录</text><text>{{records.length}} 条</text>
+    </view>
+    <view wx:if="{{records.length}}" class="record-card">
+      <view wx:for="{{records}}" wx:key="id" class="record-entry">
+        <view class="record-main">
+          <text class="record-title">{{item.time}} · {{item.title}}</text>
+          <text class="record-detail">碳水 {{item.carb}}g · 蛋白质 {{item.protein}}g · 脂肪 {{item.fat}}g · {{item.calories}} kcal</text>
+        </view>
+        <view class="record-action-hit {{recordActionBusyId !== '' ? 'disabled' : ''}}" hover-class="button-pressed" data-id="{{item.id}}" bindtap="onManageRecord" role="button" aria-label="管理 {{item.time}} {{item.title}}"><view class="manage-button">•••</view></view>
+      </view>
+    </view>
+    <view wx:else class="empty-card">
+      <view class="empty-orbit" aria-hidden="true"></view>
+      <view class="empty-title">还没有饮食记录</view>
+      <view class="empty-copy">点击下方“添加饮食记录”，保存后会自动写入当前时间。</view>
+    </view>
+
+    <view class="stage-note">演示目标不构成营养或医疗建议</view>
+
+    <view wx:if="{{undoVisible}}" class="undo-banner" role="status" aria-live="polite">
+      <text>记录已删除</text>
+      <view class="undo-action {{undoBusy ? 'disabled' : ''}}" hover-class="button-pressed" bindtap="undoDelete" role="button" aria-label="撤销删除">{{undoBusy ? '撤销中' : '撤销'}}</view>
+    </view>
+
+    <view wx:if="{{!undoVisible}}" class="add-action-bar"><view class="primary-button" hover-class="button-pressed" bindtap="openAddRecord" role="button" aria-label="添加饮食记录">＋ 添加饮食记录</view></view>
+
+    <view class="bottom-nav" role="navigation" aria-label="主导航">
+      <button class="nav-item active" aria-label="今日，当前页面"><text class="nav-icon">⌂</text><text>今日</text></button>
+      <button class="nav-item" data-label="计划" bindtap="onDeferredNav" aria-label="计划"><text class="nav-icon">▦</text><text>计划</text></button>
+      <button class="nav-item" data-label="历史" bindtap="onDeferredNav" aria-label="历史"><text class="nav-icon">◷</text><text>历史</text></button>
+      <button class="nav-item" data-label="我的" bindtap="onDeferredNav" aria-label="我的"><text class="nav-icon">◎</text><text>我的</text></button>
+    </view>
+
+    <record-sheet id="recordSheet" bind:saved="onRecordSaved" bind:requestdelete="onSheetDelete"></record-sheet>
+  </block>
+</view>

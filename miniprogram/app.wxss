@@ -1,0 +1,99 @@
+page {
+  --apple: #a8d240;
+  --apple-deep: #8db600;
+  --mint: #ddf4ee;
+  --aqua: #c9eee9;
+  --paper: #f8faf7;
+  --white: #ffffff;
+  --ink: #20251f;
+  --muted: #667064;
+  --line: #dce5dc;
+  --danger: #b64a45;
+  --day-high: #ffcb6e;
+  --day-mid: #ecf5ce;
+  --day-low: #c9eee9;
+  --carb: #a8d240;
+  --protein: #2f4858;
+  --fat: #00a37e;
+  box-sizing: border-box;
+  min-height: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+
+view,
+text,
+button,
+input {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  transition: opacity 150ms ease;
+}
+
+button::after {
+  border: 0;
+}
+
+button[disabled] {
+  opacity: 0.45;
+}
+
+.button-pressed {
+  opacity: 0.72;
+}
+
+.screen {
+  min-height: 100vh;
+  padding: 40rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.eyebrow {
+  color: #6f8e43;
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+
+.primary-button,
+.secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 96rpx;
+  padding: 0 32rpx;
+  border-radius: 28rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.primary-button {
+  color: var(--white);
+  background: linear-gradient(90deg, var(--apple-deep), var(--apple));
+}
+
+.primary-button[disabled] {
+  color: #ffffff;
+  background: #b8c8a5;
+  opacity: 1;
+}
+
+.secondary-button {
+  color: var(--ink);
+  background: var(--mint);
+}
+
+.page-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: var(--muted);
+  font-size: 28rpx;
+  text-align: center;
+}

@@ -1,0 +1,106 @@
+<view class="screen onboarding-screen step-{{step}}">
+  <view class="onboarding-atmosphere" aria-hidden="true"></view>
+
+  <view class="brand-row">
+    <image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image>
+    <text class="brand-name">碳寻</text>
+    <text class="brand-divider">｜</text>
+    <text class="brand-en">CarbyDay</text>
+  </view>
+
+  <view wx:if="{{step === 1}}" class="step-panel">
+    <view class="step-heading">设置营养基准</view>
+    <view class="step-subtitle">首次设置 · 1 / 3</view>
+
+    <view class="section-heading personal-heading"><text>个人信息</text><text>必填</text></view>
+    <view class="field weight-field">
+      <text class="field-label">体重 · kg</text>
+      <view class="input-shell {{errors.weightKg ? 'has-error' : ''}}">
+        <input class="number-input" type="digit" value="{{form.weightKg}}" focus="{{focusedField === 'weightKg'}}" data-field="weightKg" bindinput="onNumericInput" bindblur="onNumericBlur" aria-label="体重，必填" />
+      </view>
+      <text wx:if="{{errors.weightKg}}" class="field-error">{{errors.weightKg}}</text>
+    </view>
+
+    <view class="section-heading baseline-heading"><text>三大营养素基准</text><text>按体重倍数</text></view>
+    <view class="baseline-grid">
+      <view class="field compact">
+        <text class="field-label">碳水 · g/kg</text>
+        <view class="input-shell {{errors.carbGramsPerKg ? 'has-error' : ''}}"><input class="number-input" type="digit" value="{{form.carbGramsPerKg}}" focus="{{focusedField === 'carbGramsPerKg'}}" data-field="carbGramsPerKg" bindinput="onNumericInput" bindblur="onNumericBlur" aria-label="碳水倍数，必填" /></view>
+        <text wx:if="{{errors.carbGramsPerKg}}" class="field-error">{{errors.carbGramsPerKg}}</text>
+      </view>
+      <view class="field compact">
+        <text class="field-label">蛋白质 · g/kg</text>
+        <view class="input-shell {{errors.proteinGramsPerKg ? 'has-error' : ''}}"><input class="number-input" type="digit" value="{{form.proteinGramsPerKg}}" focus="{{focusedField === 'proteinGramsPerKg'}}" data-field="proteinGramsPerKg" bindinput="onNumericInput" bindblur="onNumericBlur" aria-label="蛋白质倍数，必填" /></view>
+        <text wx:if="{{errors.proteinGramsPerKg}}" class="field-error">{{errors.proteinGramsPerKg}}</text>
+      </view>
+      <view class="field compact">
+        <text class="field-label">脂肪 · g/kg</text>
+        <view class="input-shell {{errors.fatGramsPerKg ? 'has-error' : ''}}"><input class="number-input" type="digit" value="{{form.fatGramsPerKg}}" focus="{{focusedField === 'fatGramsPerKg'}}" data-field="fatGramsPerKg" bindinput="onNumericInput" bindblur="onNumericBlur" aria-label="脂肪倍数，必填" /></view>
+        <text wx:if="{{errors.fatGramsPerKg}}" class="field-error">{{errors.fatGramsPerKg}}</text>
+      </view>
+    </view>
+
+    <view class="baseline-note">碳水可按当前状态设置为 2、2.5 或 3 g/kg。系统会结合一周高／中／低碳日数量自动分配。</view>
+
+    <view wx:if="{{targetRows.length}}" class="calculation-card">
+      <text class="calculation-title">按当前 {{counts.high}} 高／{{counts.mid}} 中／{{counts.low}} 低计算</text>
+      <text class="calculation-line">周碳水 {{weeklyCarb}}g · 周脂肪 {{weeklyFat}}g · 每日蛋白质 {{targetRows[0].protein}}g</text>
+      <text wx:for="{{targetRows}}" wx:key="type" class="calculation-line">{{item.label}}：碳 {{item.carb}}g · 脂 {{item.fat}}g · {{item.calories}} kcal</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{step === 2}}" class="step-panel">
+    <view class="step-heading">安排这一周</view>
+    <view class="step-subtitle">首次设置 · 2 / 3</view>
+    <view class="schedule-intro">点击日期卡片，依次切换低碳、中碳和高碳日。</view>
+
+    <view class="schedule-grid" aria-label="一周碳日安排">
+      <view wx:for="{{schedule}}" wx:key="weekday" class="schedule-day" hover-class="button-pressed" data-index="{{index}}" bindtap="onCycleDay" role="button" aria-label="{{item.dayLabel}}，当前{{item.typeLabel}}日，点击切换">
+        <text class="day-name">{{item.dayLabel}}</text>
+        <text class="day-type {{item.dayType}}">{{item.typeLabel}}</text>
+        <text class="rhythm-label">{{item.rhythmLabel}}</text>
+      </view>
+    </view>
+
+    <view class="count-row">
+      <view class="count-chip high">高碳 {{counts.high}} 天</view>
+      <view class="count-chip mid">中碳 {{counts.mid}} 天</view>
+      <view class="count-chip low">低碳 {{counts.low}} 天</view>
+    </view>
+  </view>
+
+  <view wx:elif="{{step === 3}}" class="step-panel">
+    <view class="step-heading">确认你的计划</view>
+    <view class="step-subtitle">首次设置 · 3 / 3</view>
+
+    <view class="budget-card">
+      <image class="budget-background" src="/assets/carbyday-card-bg-high-v1@3x.jpg" mode="aspectFill" aria-hidden="true"></image>
+      <view class="budget-wash" aria-hidden="true"></view>
+      <view class="budget-content">
+        <text class="budget-kicker">本周营养预算</text>
+        <text class="budget-total">碳水 {{weeklyCarb}}g · 脂肪 {{weeklyFat}}g</text>
+        <text class="budget-copy">每日蛋白质固定 {{targetRows[0].protein}}g；碳水按 50%／35%／15% 分配，脂肪反向分配。</text>
+      </view>
+    </view>
+
+    <view class="section-heading target-heading"><text>三种目标预览</text><text>自动计算</text></view>
+    <view class="target-list">
+      <view wx:for="{{targetRows}}" wx:key="type" class="target-row">
+        <view class="target-main">
+          <text class="target-title">{{item.label}} · {{item.calories}} kcal</text>
+          <text class="target-macros">碳水 {{item.carb}}g · 蛋白质 {{item.protein}}g · 脂肪 {{item.fat}}g</text>
+        </view>
+        <text class="target-tag {{item.type}}">{{item.tag}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{formError}}" class="form-error" role="alert">{{formError}}</view>
+
+  <view class="actions step-actions-{{step}}">
+    <view wx:if="{{step !== 3}}" class="action-button primary {{saving ? 'disabled' : ''}}" hover-class="button-pressed" bindtap="goNext" role="button" aria-label="{{step === 1 ? '下一步，安排一周' : '查看计划预览'}}">{{step === 1 ? '下一步：安排一周' : '查看计划预览'}}</view>
+    <view wx:else class="action-button primary {{saving ? 'disabled' : ''}}" hover-class="button-pressed" bindtap="saveSetup" role="button" aria-label="生成我的计划">{{saving ? '正在保存' : '生成我的计划'}}</view>
+    <view wx:if="{{step === 1}}" class="action-button secondary" hover-class="button-pressed" bindtap="exitSetup" role="button" aria-label="暂不设置，返回今日">暂不设置，返回我的</view>
+    <view wx:else class="action-button secondary {{saving ? 'disabled' : ''}}" hover-class="button-pressed" bindtap="goBack" role="button" aria-label="上一步">上一步</view>
+  </view>
+</view>
