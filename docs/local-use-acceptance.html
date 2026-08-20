@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CarbyDay 本地长期使用验收单</title>
+  <style>
+    :root{--ink:#20251f;--muted:#667064;--line:#dce5dc;--paper:#f8faf7;--mint:#ddf4ee;--apple:#a8d240;--danger:#b64a45}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(circle at 90% 0,rgba(168,210,64,.18),transparent 28%),var(--paper);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;line-height:1.65}main{width:min(960px,calc(100% - 32px));margin:0 auto;padding:64px 0 80px}h1{margin:0;font-size:clamp(34px,6vw,58px);line-height:1.1;letter-spacing:-2px}h2{margin:0 0 16px;font-size:26px}p{color:var(--muted)}.lead{max-width:720px;font-size:18px}.badge{display:inline-flex;margin-bottom:18px;padding:6px 12px;border-radius:999px;color:#557126;background:#edf5d7;font-weight:700}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}.card{padding:24px;border:1px solid #fff;border-radius:24px;background:rgba(255,255,255,.9);box-shadow:0 14px 42px rgba(41,70,55,.06)}ul{margin:0;padding-left:20px}li+li{margin-top:8px}.notice{margin-top:22px;padding:18px 20px;border-radius:18px;background:var(--mint)}.danger{color:#7d3733;background:#fff2ef}.checklist{margin-top:18px}.check{padding:14px 16px 14px 48px;border-bottom:1px solid var(--line);background:#fff;position:relative}.check:first-child{border-radius:18px 18px 0 0}.check:last-child{border:0;border-radius:0 0 18px 18px}.check:before{content:"□";position:absolute;left:18px;color:#6f8e43;font-size:22px;line-height:1.2}.check.done:before{content:"✓";color:#567422;font-weight:800}code{padding:2px 6px;border-radius:6px;background:#eef3ee;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}@media(max-width:720px){main{padding-top:38px}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body><main>
+  <span class="badge">MP-06 · 代码与开发者工具启动通过</span>
+  <h1>本地长期使用验收单</h1>
+  <p class="lead">此页区分“代码已实现”与“现场已验证”。2026-08-20 已通过类型检查、60 项自动测试及微信开发者工具模拟器编译与启动检查；完整交互回归及 iOS／Android 真机仍需按下列清单执行。</p>
+
+  <div class="grid">
+    <section class="card"><h2>已实现的数据保护</h2><ul><li>取消启动时的隐式自动清空。</li><li>v1 数据读取后迁移到 v2，迁移写入失败保留原值。</li><li>JSON 备份带格式、数据版本、时间与校验值。</li><li>备份先生成文件，再由用户明确点击发送；同时保留复制 JSON 兜底。</li><li>支持从文件恢复和恢复最近本机备份。</li><li>清空需要两次确认，先备份；中途失败自动回滚。</li><li>存储空间不足、损坏与高版本数据使用不同错误反馈。</li></ul></section>
+    <section class="card"><h2>已实现的输入保护</h2><ul><li>体重：30–250kg。</li><li>碳水：0.5–8g/kg。</li><li>蛋白质：0.6–3.5g/kg。</li><li>脂肪：0.3–2.5g/kg。</li><li>首次设置与后续调整共用同一规则。</li><li>界面明确范围是误填保护，不是个体营养或医疗建议。</li></ul></section>
+  </div>
+
+  <section style="margin-top:42px"><h2>微信开发者工具验收</h2><div class="checklist">
+    <div class="check done">在“设置 → 安全设置”开启服务端口，导入仓库根目录，确认 TypeScript 编译无阻断错误。已于 2026-08-20 完成。</div>
+    <div class="check">首次设置四个数字分别测试下限、上限、空值和越界值；错误不清空输入。</div>
+    <div class="check">完成首次设置，新增手动记录、食物记录和自定义食物；关闭并重新打开项目后数据一致。</div>
+    <div class="check">在“我的 → 数据管理”先生成 JSON，再点击“发送备份文件”，确认可选择文件传输助手，且文件名和最近备份时间正确。</div>
+    <div class="check">新增一条测试记录后恢复刚导出的文件，确认新增记录消失、备份内记录恢复。</div>
+    <div class="check">清空操作分别在第一次和第二次确认时取消；数据均不变化。最终确认后返回首次设置，并可恢复最近备份。</div>
+    <div class="check">将备份 JSON 任意修改一个数值后尝试导入，必须显示校验失败且当前数据不变化。</div>
+  </div></section>
+
+  <section style="margin-top:42px"><h2>双端真机验收</h2><div class="checklist">
+    <div class="check">至少一台 iPhone：食物克重可连续输入、底部弹层完整、安全区、返回手势和两步备份文件发送正常。</div>
+    <div class="check">至少一台 Android：长列表、输入焦点、确认弹窗、文件选择和恢复正常。</div>
+    <div class="check">两台设备均在断网时完成记录、计划查看、历史查看和本机最近备份恢复。</div>
+    <div class="check">微信进程强制结束后重新进入，参数、计划、记录、自定义食物和动态版本一致。</div>
+  </div></section>
+
+  <div class="notice"><strong>自动验证命令：</strong>在仓库根目录执行 <code>pnpm run check</code>。当前结果为 TypeScript 通过、65／65 测试通过。</div>
+  <div class="notice"><strong>开发者工具结果：</strong>CLI 已成功打开项目并进入本地自动化模式；模拟器日志确认今日页、我的页和数据管理页完成启动，数据管理导出流程已成功执行，未发现项目脚本异常。工具侧曾记录一次自动化路由超时，但同期页面已完成 <code>onReady</code> 与 <code>onRouteDone</code>，因此判定为非阻断的工具告警。</div>
+</main></body></html>

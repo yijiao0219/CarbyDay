@@ -86,7 +86,7 @@ test('自定义食物编辑与软删除保留旧食物对象的营养快照', ()
     name: '自制燕麦杯', carbGrams: 25, proteinGrams: 8, fatGrams: 5,
   }, 100)
   const record = createFoodRecord({ kind: 'food', food: created, amountGrams: 120 }, {
-    carbGrams: 62, proteinGrams: 71, fatGrams: 83, calories: 1279,
+    carbGrams: 83, proteinGrams: 71, fatGrams: 52, calories: 1084,
   }, new Date(2026, 7, 19, 12))
   const originalSnapshot = structuredClone(created.per100g)
   const edited = updateCustomFood(created, {
@@ -121,6 +121,39 @@ test('参数更新只重算生效日及未来计划，历史记录目标快照�
   assert.notDeepEqual(updated.plan.days[2].targets, setup.plan.days[2].targets)
   assert.deepEqual(repository.records[0].targetSnapshot, historicalTarget)
   assert.equal(updated.rules.effectiveFrom, '2026-08-19')
+})
+
+test('参数更新拒绝越界输入并保留当前有效设置', async () => {
+  const repository = new MemoryRepository()
+  await completeInitialSetup(repository, setupInput, new Date(2026, 7, 17, 9))
+  const previousProfile = structuredClone(repository.profile)
+  const previousRules = structuredClone(repository.rules)
+
+  await assert.rejects(updatePlanSettings(repository, {
+    weightKg: 59,
+    carbGramsPerKg: 9,
+    proteinGramsPerKg: 1.2,
+    fatGramsPerKg: 0.8,
+  }, new Date(2026, 7, 19, 9)), /0.5–8/)
+
+  assert.deepEqual(repository.profile, previousProfile)
+  assert.deepEqual(repository.rules, previousRules)
+})
+
+test('跨周后直接修改参数会自动生成新一周计划', async () => {
+  const repository = new MemoryRepository()
+  await completeInitialSetup(repository, setupInput, new Date(2026, 7, 17, 9))
+  assert.equal(repository.plans.has('2026-W35'), false)
+
+  const updated = await updatePlanSettings(repository, {
+    weightKg: 60,
+    carbGramsPerKg: 2.5,
+    proteinGramsPerKg: 1.2,
+    fatGramsPerKg: 0.8,
+  }, new Date(2026, 7, 24, 9))
+
+  assert.equal(updated.plan.weekId, '2026-W35')
+  assert.equal(repository.plans.get('2026-W35')?.weekId, '2026-W35')
 })
 
 test('历史按日期倒序汇总并优先使用记录保存时的目标快照', async () => {

@@ -1,76 +1,65 @@
 <view class="mine-screen">
   <view class="page-atmosphere" aria-hidden="true"></view>
   <view wx:if="{{loading}}" class="page-feedback">正在读取个人设置…</view>
-  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button></view></view>
+  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button><button class="secondary-button data-help-button" bindtap="openDataManagement">备份或恢复数据</button></view></view>
 
   <block wx:elif="{{hasProfile}}">
-    <view class="brand-row"><image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image><text class="brand-name">碳寻</text><text class="brand-divider">｜</text><text class="brand-en">CarbyDay</text></view>
-    <view class="page-heading"><view><text class="page-title">我的</text><text class="page-subtitle">个人默认参数与食物库</text></view><view class="local-badge"><view></view><text>仅本地保存</text></view></view>
+    <brand-header></brand-header>
+    <view class="page-heading"><view><text class="page-title">我的</text><text class="page-subtitle">个人默认参数与本地工具</text></view><view class="local-badge"><view></view><text>仅本地保存</text></view></view>
 
     <view class="section-title"><text>营养基准</text><text>个人当前值</text></view>
-    <view class="settings-card">
-      <view class="setting-row"><text>体重</text><b>{{weightLabel}} kg</b></view>
-      <view class="setting-row"><view><text>碳水基准</text><small>高 / 中 / 低按 50% / 35% / 15% 分配</small></view><b>{{carbLabel}} g/kg</b></view>
-      <view class="setting-row"><view><text>蛋白质基准</text><small>每日固定目标 {{proteinTarget}}g</small></view><b>{{proteinLabel}} g/kg</b></view>
-      <view class="setting-row"><view><text>脂肪基准</text><small>高 / 中 / 低按 15% / 35% / 50% 分配</small></view><b>{{fatLabel}} g/kg</b></view>
+    <view class="settings-card" role="list" aria-label="当前营养基准">
+      <view class="setting-row" role="listitem"><view class="setting-row-main"><view class="setting-row-head"><text class="setting-name">体重</text><b>{{weightLabel}} kg</b></view><text class="setting-detail">用于换算每日及每周宏量营养素目标</text></view></view>
+      <view class="setting-row" role="listitem"><view class="setting-row-main"><view class="setting-row-head"><text class="setting-name">碳水基准</text><b>{{carbLabel}} g/kg</b></view><text class="setting-detail">负荷权重：高 1.3 / 中 1 / 低 0.7</text></view></view>
+      <view class="setting-row" role="listitem"><view class="setting-row-main"><view class="setting-row-head"><text class="setting-name">蛋白质基准</text><b>{{proteinLabel}} g/kg</b></view><text class="setting-detail">每日固定目标 {{proteinTarget}}g</text></view></view>
+      <view class="setting-row" role="listitem"><view class="setting-row-main"><view class="setting-row-head"><text class="setting-name">脂肪基准</text><b>{{fatLabel}} g/kg</b></view><text class="setting-detail">温和反向：高 0.9 / 中 1 / 低 1.1</text></view></view>
     </view>
-    <view class="primary-action" bindtap="openParams" role="button">调整营养基准</view>
+    <view class="app-action app-action--primary primary-action" hover-class="app-action-pressed" bindtap="openParams" role="button" aria-label="调整营养基准">调整营养基准</view>
 
-    <view class="section-title food-title"><text>我的食物</text><view class="title-actions"><text>{{customFoods.length}} 种</text><view class="add-chip" bindtap="openAddFood" role="button">＋ 新增</view></view></view>
-    <view wx:if="{{customFoods.length}}" class="food-card">
-      <view wx:for="{{customFoods}}" wx:key="id" class="food-row">
-        <view class="food-main"><text class="food-name">{{item.name}}</text><text class="food-detail">{{item.detail}} · {{item.calories}} kcal</text></view>
-        <view class="edit-hit" data-id="{{item.id}}" bindtap="openEditFood" role="button" aria-label="编辑 {{item.name}}"><text>编辑</text></view>
-      </view>
+    <view class="section-title tools-title"><text>本地工具</text><text>管理与查看</text></view>
+    <view class="food-table-entry" bindtap="openFoodTable" hover-class="entry-pressed" role="button" aria-label="打开食物表">
+      <view class="entry-icon" aria-hidden="true"><i></i><i></i><i></i></view>
+      <view class="entry-copy"><text>食物表</text><small>常见食物与自定义食物，按三大营养素分类</small></view>
+      <view class="entry-meta"><text>{{commonFoodCount}} + {{customFoodCount}}</text><i></i></view>
     </view>
-    <view wx:else class="empty-food"><view class="empty-orbit"></view><text class="empty-title">还没有自定义食物</text><text class="empty-copy">新增后，它会出现在“按食物克数记录”的选择列表中。</text><view class="inline-add" bindtap="openAddFood" role="button">新增第一个食物</view></view>
 
-    <view class="stage-note">自定义食物由你维护；演示预设食物不作为正式营养数据库</view>
+    <view class="food-table-entry data-entry" bindtap="openDataManagement" hover-class="entry-pressed" role="button" aria-label="打开数据管理">
+      <view class="entry-icon data-icon" aria-hidden="true"><i></i><i></i><i></i></view>
+      <view class="entry-copy"><text>数据管理</text><small>导出或恢复 JSON 备份，安全清空本地数据</small></view>
+      <view class="entry-meta"><text>本机</text><i></i></view>
+    </view>
+
+    <view class="stage-note">自定义食物只影响之后新增的记录；目标用于记录与计划管理，不构成营养或医疗建议。</view>
     <app-nav current="mine"></app-nav>
   </block>
 
-  <view wx:if="{{editor}}" class="editor-layer">
+  <view wx:if="{{editorVisible}}" class="editor-layer">
     <view class="editor-mask" bindtap="requestClose" catchtouchmove="stopEvent"></view>
-    <view class="editor-panel {{editor}}" catchtap="stopEvent" role="dialog" aria-label="{{editor === 'params' ? '调整营养基准' : (editingFoodId ? '编辑自定义食物' : '新增自定义食物')}}">
+    <view class="editor-panel" catchtap="stopEvent" role="dialog" aria-label="调整营养基准">
       <view class="sheet-handle"></view>
       <view class="editor-header">
-        <text class="editor-eyebrow">{{editor === 'params' ? 'MACRO BASELINE' : 'MY FOOD'}}</text>
-        <text class="editor-title">{{editor === 'params' ? '调整营养基准' : (editingFoodId ? '编辑自定义食物' : '新增自定义食物')}}</text>
-        <text class="editor-copy">{{editor === 'params' ? '保存后只重新计算今天及未来计划，历史目标快照保持不变。' : '营养数据按每 100g 填写；修改只影响之后新增的记录。'}}</text>
+        <text class="editor-eyebrow">MACRO BASELINE</text>
+        <text class="editor-title">调整营养基准</text>
+        <text class="editor-copy">保存后只重新计算今天及未来计划，历史目标快照保持不变。</text>
       </view>
-
       <scroll-view class="editor-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
-        <view wx:if="{{editor === 'params'}}" class="editor-content">
-          <view class="form-field"><text class="field-label">体重 · kg</text><view class="input-shell"><input type="digit" value="{{paramForm.weightKg}}" data-field="weightKg" bindinput="onParamInput" /></view></view>
-          <view class="form-grid three">
-            <view class="form-field"><text class="field-label">碳水 · g/kg</text><view class="input-shell"><input type="digit" value="{{paramForm.carbGramsPerKg}}" data-field="carbGramsPerKg" bindinput="onParamInput" /></view></view>
-            <view class="form-field"><text class="field-label">蛋白质 · g/kg</text><view class="input-shell"><input type="digit" value="{{paramForm.proteinGramsPerKg}}" data-field="proteinGramsPerKg" bindinput="onParamInput" /></view></view>
-            <view class="form-field"><text class="field-label">脂肪 · g/kg</text><view class="input-shell"><input type="digit" value="{{paramForm.fatGramsPerKg}}" data-field="fatGramsPerKg" bindinput="onParamInput" /></view></view>
+        <view class="editor-content">
+          <view class="form-field"><text class="field-label">体重 · kg（30–250）</text><view class="input-shell"><input type="digit" value="{{paramForm.weightKg}}" data-field="weightKg" bindinput="onParamInput" /></view></view>
+          <view class="form-grid">
+            <view class="form-field"><text class="field-label">碳水 · g/kg<small>0.5–8</small></text><view class="input-shell"><input type="digit" value="{{paramForm.carbGramsPerKg}}" data-field="carbGramsPerKg" bindinput="onParamInput" /></view></view>
+            <view class="form-field"><text class="field-label">蛋白质 · g/kg<small>0.6–3.5</small></text><view class="input-shell"><input type="digit" value="{{paramForm.proteinGramsPerKg}}" data-field="proteinGramsPerKg" bindinput="onParamInput" /></view></view>
+            <view class="form-field"><text class="field-label">脂肪 · g/kg<small>0.3–2.5</small></text><view class="input-shell"><input type="digit" value="{{paramForm.fatGramsPerKg}}" data-field="fatGramsPerKg" bindinput="onParamInput" /></view></view>
           </view>
           <view class="preview-card"><view class="preview-head"><text>重新计算后的目标</text><text>碳 / 蛋白 / 脂肪</text></view><text>{{paramPreview.high}}</text><text>{{paramPreview.mid}}</text><text>{{paramPreview.low}}</text></view>
+          <view class="impact-card"><text>热量差异保护</text><small>{{paramGuardrailNote}}</small></view>
           <view class="impact-card"><text>影响范围</text><small>历史日期、已经保存的饮食和食物营养快照不会随基准变化。</small></view>
+          <view wx:if="{{formError}}" class="form-error" role="alert">{{formError}}</view>
         </view>
-
-        <view wx:elif="{{editor === 'food'}}" class="editor-content">
-          <view class="form-field"><text class="field-label">食物名称</text><view class="input-shell"><input maxlength="24" value="{{foodForm.name}}" data-field="name" bindinput="onFoodInput" placeholder="例如：自制燕麦杯" /></view></view>
-          <view class="form-grid three">
-            <view class="form-field"><text class="field-label">碳水 · g</text><view class="input-shell"><input type="digit" value="{{foodForm.carbGrams}}" data-field="carbGrams" bindinput="onFoodInput" /></view></view>
-            <view class="form-field"><text class="field-label">蛋白质 · g</text><view class="input-shell"><input type="digit" value="{{foodForm.proteinGrams}}" data-field="proteinGrams" bindinput="onFoodInput" /></view></view>
-            <view class="form-field"><text class="field-label">脂肪 · g</text><view class="input-shell"><input type="digit" value="{{foodForm.fatGrams}}" data-field="fatGrams" bindinput="onFoodInput" /></view></view>
-          </view>
-          <view class="food-preview"><view><text>每 100g</text><b>{{foodPreviewCalories}} kcal</b></view><small>历史条目会保留记录当时的名称和营养快照。</small></view>
-        </view>
-        <view wx:if="{{formError}}" class="form-error" role="alert">{{formError}}</view>
       </scroll-view>
-
       <view class="editor-actions">
-        <view wx:if="{{editor === 'params'}}" class="save-action {{saving ? 'disabled' : ''}}" bindtap="saveParams" role="button">{{saving ? '正在保存' : '保存参数'}}</view>
-        <view wx:else class="save-action {{saving ? 'disabled' : ''}}" bindtap="saveFood" role="button">{{saving ? '正在保存' : (editingFoodId ? '保存修改' : '新增食物')}}</view>
-        <view wx:if="{{editingFoodId}}" class="delete-action" bindtap="requestDeleteFood" role="button">删除自定义食物</view>
-        <view class="cancel-action" bindtap="requestClose" role="button">取消</view>
+        <view class="app-action app-action--primary {{saving ? 'disabled' : ''}}" hover-class="app-action-pressed" bindtap="saveParams" role="button" aria-disabled="{{saving}}" aria-label="保存营养参数">{{saving ? '正在保存' : '保存参数'}}</view>
+        <view class="app-action app-action--ghost {{saving ? 'disabled' : ''}}" hover-class="app-action-pressed" bindtap="requestClose" role="button" aria-disabled="{{saving}}" aria-label="取消调整营养基准">取消</view>
       </view>
     </view>
   </view>
-
-  <view wx:if="{{undoVisible}}" class="undo-banner"><text>食物已删除</text><view class="undo-action {{undoBusy ? 'disabled' : ''}}" bindtap="undoDelete" role="button">{{undoBusy ? '恢复中' : '撤销'}}</view></view>
 </view>

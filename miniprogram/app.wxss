@@ -1,3 +1,5 @@
+@import "./styles/action-buttons.wxss";
+
 page {
   --apple: #a8d240;
   --apple-deep: #8db600;
@@ -46,6 +48,12 @@ button[disabled] {
   opacity: 0.72;
 }
 
+.data-help-button {
+  margin-top: 18rpx;
+  border: 2rpx solid var(--line);
+  background: var(--white);
+}
+
 .screen {
   min-height: 100vh;
   padding: 40rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
@@ -58,34 +66,10 @@ button[disabled] {
   letter-spacing: 3rpx;
 }
 
-.primary-button,
-.secondary-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 96rpx;
-  padding: 0 32rpx;
-  border-radius: 28rpx;
-  font-size: 30rpx;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.primary-button {
-  color: var(--white);
-  background: linear-gradient(90deg, var(--apple-deep), var(--apple));
-}
-
 .primary-button[disabled] {
   color: #ffffff;
   background: #b8c8a5;
   opacity: 1;
-}
-
-.secondary-button {
-  color: var(--ink);
-  background: var(--mint);
 }
 
 .page-feedback {

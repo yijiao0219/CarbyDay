@@ -5,6 +5,7 @@ import {
 import { loadTodayState } from '../../application/load-today'
 import { calculateCalories, calculateFoodPortion } from '../../domain/food-records'
 import { customFoodDefinition } from '../../domain/custom-foods'
+import { searchFoodsByName } from '../../domain/food-search'
 import type { FoodRecordDraftInput } from '../../domain/food-records'
 import { PRESET_FOODS } from '../../domain/preset-foods'
 import type { FoodDefinition, FoodRecord } from '../../types/domain'
@@ -20,6 +21,10 @@ interface MacroInputEvent {
 
 interface GramsInputEvent {
   detail: { value: string }
+}
+
+interface FoodResultTapEvent {
+  currentTarget: { dataset: { id: string } }
 }
 
 interface PickerChangeEvent {
@@ -71,8 +76,11 @@ function foodView(food: FoodDefinition) {
   return {
     ...food,
     macroLine: `每 100g · 碳水 ${food.per100g.carbGrams}g · 蛋白质 ${food.per100g.proteinGrams}g · 脂肪 ${food.per100g.fatGrams}g`,
+    sourceLabel: food.source === 'custom' ? '自定义' : '常见',
   }
 }
+
+type FoodView = ReturnType<typeof foodView>
 
 function emptyManualForm() {
   return { carbGrams: '', proteinGrams: '', fatGrams: '' }
@@ -88,7 +96,7 @@ function emptyPreview() {
     protein: '0',
     fat: '0',
     calories: 0,
-    foodTitle: '输入重量后查看营养',
+    foodTitle: '选择食物并输入重量',
   }
 }
 
@@ -115,10 +123,14 @@ Component({
     manual: emptyManualForm(),
     manualErrors: emptyManualErrors(),
     foods: PRESET_FOODS.map(foodView),
-    selectedFoodId: PRESET_FOODS[0].id,
-    selectedFoodIndex: 0,
-    selectedFoodName: PRESET_FOODS[0].name,
-    selectedFoodMacroLine: foodView(PRESET_FOODS[0]).macroLine,
+    foodSearchQuery: '',
+    foodSearchResults: [] as FoodView[],
+    foodSearchOpen: false,
+    foodSearchError: '',
+    selectedFoodId: '',
+    selectedFoodName: '',
+    selectedFoodMacroLine: '',
+    selectedFoodSourceLabel: '',
     grams: '100',
     gramsError: '',
     recordTime: formatLocalTime(Date.now()),
@@ -139,10 +151,9 @@ Component({
       try {
         definitions = await availableFoods()
       } catch {
-        wx.showToast({ title: '自定义食物读取失败，已显示演示食物', icon: 'none' })
+        wx.showToast({ title: '自定义食物读取失败，已显示本地预设食物', icon: 'none' })
       }
       const foodViews = definitions.map(foodView)
-      const defaultFood = foodViews[0]
       this.setData({
         visible: true,
         saving: false,
@@ -155,10 +166,14 @@ Component({
         manual: emptyManualForm(),
         manualErrors: emptyManualErrors(),
         foods: foodViews,
-        selectedFoodId: defaultFood.id,
-        selectedFoodIndex: 0,
-        selectedFoodName: defaultFood.name,
-        selectedFoodMacroLine: defaultFood.macroLine,
+        foodSearchQuery: '',
+        foodSearchResults: [],
+        foodSearchOpen: false,
+        foodSearchError: '',
+        selectedFoodId: '',
+        selectedFoodName: '',
+        selectedFoodMacroLine: '',
+        selectedFoodSourceLabel: '',
         grams: mode === 'food' ? '' : '100',
         gramsError: '',
         recordTime: formatLocalTime(Date.now()),
@@ -199,10 +214,14 @@ Component({
             fatGrams: String(record.macros.fatGrams),
           },
           foods: definitions.map(foodView),
-          selectedFoodId: definitions[0].id,
-          selectedFoodIndex: 0,
-          selectedFoodName: definitions[0].name,
-          selectedFoodMacroLine: foodView(definitions[0]).macroLine,
+          foodSearchQuery: '',
+          foodSearchResults: [],
+          foodSearchOpen: false,
+          foodSearchError: '',
+          selectedFoodId: '',
+          selectedFoodName: '',
+          selectedFoodMacroLine: '',
+          selectedFoodSourceLabel: '',
           grams: '100',
         })
       } else {
@@ -219,17 +238,20 @@ Component({
         }
         const foods = [snapshotFood, ...definitions.filter((food) => food.id !== snapshotFood.id)]
         const foodViews = foods.map(foodView)
-        const selectedFoodIndex = foodViews.findIndex((food) => food.id === snapshotFood.id)
-        const selectedFood = foodViews[selectedFoodIndex]
+        const selectedFood = foodViews.find((food) => food.id === snapshotFood.id)!
         this.setData({
           ...base,
           mode: 'food' as EditorMode,
           manual: emptyManualForm(),
           foods: foodViews,
+          foodSearchQuery: selectedFood.name,
+          foodSearchResults: [],
+          foodSearchOpen: false,
+          foodSearchError: '',
           selectedFoodId: snapshotFood.id,
-          selectedFoodIndex,
           selectedFoodName: selectedFood.name,
           selectedFoodMacroLine: selectedFood.macroLine,
+          selectedFoodSourceLabel: selectedFood.sourceLabel,
           grams: String(record.amountGrams ?? 0),
         })
       }
@@ -273,7 +295,6 @@ Component({
         [`manual.${field}`]: event.detail.value,
         [`manualErrors.${field}`]: '',
         formError: '',
-        focusedField: '',
       })
       this.markDirty()
       this.refreshPreview()
@@ -281,19 +302,86 @@ Component({
 
     onMacroBlur(event: MacroInputEvent) {
       const field = event.currentTarget.dataset.field
-      this.setData({ [`manualErrors.${field}`]: validateMacroValue(event.detail.value, field) })
+      this.setData({
+        [`manualErrors.${field}`]: validateMacroValue(event.detail.value, field),
+        focusedField: this.data.focusedField === field ? '' : this.data.focusedField,
+      })
     },
 
-    onFoodPickerChange(event: PickerChangeEvent) {
-      const selectedFoodIndex = Number(event.detail.value)
-      const selectedFood = this.data.foods[selectedFoodIndex]
-      if (!selectedFood || selectedFood.id === this.data.selectedFoodId) return
+    onFoodSearchInput(event: GramsInputEvent) {
+      const foodSearchQuery = event.detail.value
+      const hasQuery = Boolean(foodSearchQuery.trim())
+      const keepsSelection = Boolean(
+        this.data.selectedFoodId && foodSearchQuery.trim() === this.data.selectedFoodName,
+      )
       this.setData({
+        foodSearchQuery,
+        foodSearchResults: hasQuery
+          ? searchFoodsByName(this.data.foods, foodSearchQuery, this.data.foods.length)
+          : this.data.foods,
+        foodSearchOpen: true,
+        foodSearchError: '',
+        selectedFoodId: keepsSelection ? this.data.selectedFoodId : '',
+        selectedFoodName: keepsSelection ? this.data.selectedFoodName : '',
+        selectedFoodMacroLine: keepsSelection ? this.data.selectedFoodMacroLine : '',
+        selectedFoodSourceLabel: keepsSelection ? this.data.selectedFoodSourceLabel : '',
+        formError: '',
+      })
+      this.markDirty()
+      this.refreshPreview()
+    },
+
+    clearFoodSearch() {
+      this.setData({
+        foodSearchQuery: '',
+        foodSearchResults: this.data.foods,
+        foodSearchOpen: true,
+        foodSearchError: '',
+        selectedFoodId: '',
+        selectedFoodName: '',
+        selectedFoodMacroLine: '',
+        selectedFoodSourceLabel: '',
+        formError: '',
+        focusedField: 'foodSearch',
+      })
+      this.markDirty()
+      this.refreshPreview()
+    },
+
+    browseAllFoods() {
+      this.setData({
+        foodSearchQuery: '',
+        foodSearchResults: this.data.foods,
+        foodSearchOpen: true,
+        foodSearchError: '',
+        formError: '',
+        focusedField: '',
+      })
+    },
+
+    closeFoodBrowser() {
+      this.setData({
+        foodSearchQuery: this.data.selectedFoodName,
+        foodSearchResults: [],
+        foodSearchOpen: false,
+        focusedField: '',
+      })
+    },
+
+    selectFoodFromSearch(event: FoodResultTapEvent) {
+      const selectedFood = this.data.foods.find((food) => food.id === event.currentTarget.dataset.id)
+      if (!selectedFood) return
+      this.setData({
+        foodSearchQuery: selectedFood.name,
+        foodSearchResults: [],
+        foodSearchOpen: false,
+        foodSearchError: '',
         selectedFoodId: selectedFood.id,
-        selectedFoodIndex,
         selectedFoodName: selectedFood.name,
         selectedFoodMacroLine: selectedFood.macroLine,
+        selectedFoodSourceLabel: selectedFood.sourceLabel,
         formError: '',
+        focusedField: 'grams',
       })
       this.markDirty()
       this.refreshPreview()
@@ -306,13 +394,16 @@ Component({
     },
 
     onGramsInput(event: GramsInputEvent) {
-      this.setData({ grams: event.detail.value, gramsError: '', formError: '', focusedField: '' })
+      this.setData({ grams: event.detail.value, gramsError: '', formError: '' })
       this.markDirty()
       this.refreshPreview()
     },
 
     onGramsBlur(event: GramsInputEvent) {
-      this.setData({ gramsError: validateGrams(event.detail.value) })
+      this.setData({
+        gramsError: validateGrams(event.detail.value),
+        focusedField: this.data.focusedField === 'grams' ? '' : this.data.focusedField,
+      })
     },
 
     refreshPreview() {
@@ -367,9 +458,13 @@ Component({
       if (this.data.mode === 'food') {
         const gramsError = validateGrams(this.data.grams)
         const food = this.data.foods.find((item) => item.id === this.data.selectedFoodId)
-        this.setData({ gramsError })
+        const foodSearchError = food ? '' : '请搜索并选择一种食物'
+        this.setData({ gramsError, foodSearchError })
         if (gramsError || !food) {
-          this.setData({ formError: gramsError || '请选择一种食物', focusedField: 'grams' })
+          this.setData({
+            formError: foodSearchError || gramsError,
+            focusedField: food ? 'grams' : 'foodSearch',
+          })
           return null
         }
         return { kind: 'food', food, amountGrams: parseValue(this.data.grams) }

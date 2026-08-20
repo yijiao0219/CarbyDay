@@ -4,6 +4,8 @@
     "pages/plan/index",
     "pages/history/index",
     "pages/mine/index",
+    "pages/data-management/index",
+    "pages/food-library/index",
     "pages/onboarding/index"
   ],
   "window": {

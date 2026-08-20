@@ -1,0 +1,45 @@
+:host {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.brand-header {
+  padding-top: calc(env(safe-area-inset-top) + 12rpx);
+  padding-bottom: 12rpx;
+  box-sizing: content-box;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  min-height: 56rpx;
+  letter-spacing: -1rpx;
+}
+
+.brand-logo {
+  flex: none;
+  width: 60rpx;
+  height: 60rpx;
+  margin-right: 16rpx;
+}
+
+.brand-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2rpx;
+}
+
+.brand-divider {
+  margin: 0 8rpx;
+  color: #667064;
+  font-size: 24rpx;
+}
+
+.brand-en {
+  color: #667064;
+  font-size: 20rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}

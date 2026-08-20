@@ -1,13 +1,10 @@
 <view class="plan-screen">
   <view class="page-atmosphere" aria-hidden="true"></view>
   <view wx:if="{{loading}}" class="page-feedback">正在读取本周计划…</view>
-  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button></view></view>
+  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button><button class="secondary-button data-help-button" bindtap="openDataManagement">备份或恢复数据</button></view></view>
 
   <block wx:elif="{{hasPlan}}">
-    <view class="brand-row">
-      <image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image>
-      <text class="brand-name">碳寻</text><text class="brand-divider">｜</text><text class="brand-en">CarbyDay</text>
-    </view>
+    <brand-header></brand-header>
 
     <view class="page-heading">
       <view><text class="page-title">本周计划</text><text class="page-subtitle">{{versionSubtitle}}</text></view>

@@ -104,6 +104,8 @@ Page({
     calories: 0,
     actualCalories: 0,
     caloriePercent: 0,
+    calorieExceeded: false,
+    calorieExceededAmount: 0,
     progressRows: [] as ReturnType<typeof progressView>[],
     records: [] as ReturnType<typeof recordView>[],
     recordEntities: [] as FoodRecord[],
@@ -132,6 +134,9 @@ Page({
         return
       }
       const copy = TYPE_COPY[state.today.dayType]
+      const targetCalories = state.today.targets.calories
+      const actualCalories = state.summary.totals.calories
+      const calorieExceededAmount = Math.max(actualCalories - targetCalories, 0)
       this.setData({
         loading: false,
         hasPlan: true,
@@ -142,11 +147,13 @@ Page({
         typeNote: copy.note,
         heroBackground: copy.background,
         weekId: state.plan.weekId,
-        calories: state.today.targets.calories,
-        actualCalories: state.summary.totals.calories,
-        caloriePercent: state.today.targets.calories > 0
-          ? Math.min(100, Math.round((state.summary.totals.calories / state.today.targets.calories) * 1000) / 10)
+        calories: targetCalories,
+        actualCalories,
+        caloriePercent: targetCalories > 0
+          ? Math.min(100, Math.round((actualCalories / targetCalories) * 1000) / 10)
           : 0,
+        calorieExceeded: calorieExceededAmount > 0,
+        calorieExceededAmount,
         progressRows: [
           progressView('carb', '碳水', state.summary.progress.carb),
           progressView('protein', '蛋白质', state.summary.progress.protein),
@@ -253,6 +260,10 @@ Page({
 
   retry() {
     void this.loadToday()
+  },
+
+  openDataManagement() {
+    wx.navigateTo({ url: '/pages/data-management/index' })
   },
 
   onRecordSaved() {

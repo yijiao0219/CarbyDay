@@ -68,6 +68,22 @@ test('微信异步仓储可在新实例中恢复首次设置', async () => {
   assert.equal(plan?.days.length, 7)
 })
 
+test('读取 v1 数据时迁移到当前版本并回写', async () => {
+  const storage = installStorageMock()
+  storage.store.set(STORAGE_KEYS.profile, {
+    id: 'profile_v1',
+    schemaVersion: 1,
+    revision: 1,
+    createdAt: 1,
+    updatedAt: 1,
+    weightKg: 59,
+  })
+
+  const profile = await new WxLocalRepository().getProfile()
+  assert.equal(profile?.schemaVersion, 2)
+  assert.equal((storage.store.get(STORAGE_KEYS.profile) as Profile).schemaVersion, 2)
+})
+
 test('首次设置聚合写入失败时恢复上一份有效数据', async () => {
   const storage = installStorageMock()
   const previousProfile: Profile = {
@@ -83,7 +99,7 @@ test('首次设置聚合写入失败时恢复上一份有效数据', async () =>
 
   await assert.rejects(
     completeInitialSetup(new WxLocalRepository(), DEFAULT_INPUT, new Date(2026, 7, 19, 9)),
-    /mock failure/,
+    /写入本地数据失败/,
   )
 
   assert.deepEqual(storage.store.get(STORAGE_KEYS.profile), previousProfile)

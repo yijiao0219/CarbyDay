@@ -4,16 +4,11 @@
   <view wx:if="{{loading}}" class="page-feedback">正在读取本地计划…</view>
 
   <view wx:elif="{{error}}" class="page-feedback error-state">
-    <view><text>{{error}}</text><button class="secondary-button" hover-class="button-pressed" bindtap="retry">重新读取</button></view>
+    <view><text>{{error}}</text><button class="secondary-button" hover-class="button-pressed" bindtap="retry">重新读取</button><button class="secondary-button data-help-button" hover-class="button-pressed" bindtap="openDataManagement">备份或恢复数据</button></view>
   </view>
 
   <block wx:elif="{{hasPlan}}">
-    <view class="brand-row">
-      <image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image>
-      <text class="brand-name">碳寻</text>
-      <text class="brand-divider">｜</text>
-      <text class="brand-en">CarbyDay</text>
-    </view>
+    <brand-header></brand-header>
 
     <view class="today-date">
       <text>{{dateLabel}}</text>
@@ -32,11 +27,11 @@
       </view>
     </view>
 
-    <view class="section-title intake-title">
+    <view class="section-title intake-title {{calorieExceeded ? 'exceeded' : ''}}">
       <text>今日已摄入</text>
-      <view class="calorie-total"><b>{{actualCalories}}</b><text> / {{calories}} kcal</text></view>
+      <view class="calorie-total {{calorieExceeded ? 'exceeded' : ''}}"><view class="calorie-total-line"><b>{{actualCalories}}</b><text> / {{calories}} kcal</text></view><text wx:if="{{calorieExceeded}}" class="calorie-exceeded-copy">已超出 {{calorieExceededAmount}} kcal</text></view>
     </view>
-    <view class="calorie-track" aria-label="今日热量摄入进度">
+    <view class="calorie-track {{calorieExceeded ? 'exceeded' : ''}}" aria-label="{{calorieExceeded ? '今日热量摄入已超出 ' + calorieExceededAmount + ' 千卡' : '今日热量摄入进度'}}">
       <view class="calorie-fill" style="width: {{caloriePercent}}%;"></view>
     </view>
 
@@ -78,7 +73,7 @@
       <view class="undo-action {{undoBusy ? 'disabled' : ''}}" hover-class="button-pressed" bindtap="undoDelete" role="button" aria-label="撤销删除">{{undoBusy ? '撤销中' : '撤销'}}</view>
     </view>
 
-    <view wx:if="{{!undoVisible}}" class="add-action-bar"><view class="primary-button" hover-class="button-pressed" bindtap="openAddRecord" role="button" aria-label="添加饮食记录">＋ 添加饮食记录</view></view>
+    <view wx:if="{{!undoVisible}}" class="add-action-bar"><view class="app-action app-action--primary" hover-class="app-action-pressed" bindtap="openAddRecord" role="button" aria-label="添加饮食记录">＋ 添加饮食记录</view></view>
 
     <app-nav current="today"></app-nav>
 

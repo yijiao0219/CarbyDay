@@ -47,14 +47,36 @@
         </view>
 
         <view wx:elif="{{mode === 'food'}}" class="food-form">
-          <view class="record-field food-picker-field">
-            <text class="record-label">选择食物</text>
-            <picker mode="selector" range="{{foods}}" range-key="name" value="{{selectedFoodIndex}}" bindchange="onFoodPickerChange">
-              <view class="record-input-shell selector-input">
-                <view class="selector-copy"><text class="selector-value">{{selectedFoodName}}</text><text class="selector-meta">{{selectedFoodMacroLine}}</text></view>
-                <text class="selector-arrow" aria-hidden="true">›</text>
+          <view class="record-field food-search-field">
+            <text class="record-label">搜索食物</text>
+            <view class="record-input-shell food-search-input {{foodSearchError ? 'has-error' : ''}}">
+              <view class="search-icon" aria-hidden="true"></view>
+              <input value="{{foodSearchQuery}}" focus="{{focusedField === 'foodSearch'}}" bindinput="onFoodSearchInput" placeholder="输入食物名称，例如：玉米" confirm-type="search" aria-label="搜索常见或自定义食物" />
+              <view wx:if="{{foodSearchQuery}}" class="clear-search" catchtap="clearFoodSearch" role="button" aria-label="清空食物搜索">×</view>
+            </view>
+            <text wx:if="{{foodSearchError}}" class="field-error">{{foodSearchError}}</text>
+
+            <view wx:if="{{selectedFoodId && !foodSearchOpen}}" class="selected-food-summary">
+              <view><view class="selected-food-title"><text>{{selectedFoodName}}</text><small>{{selectedFoodSourceLabel}}</small></view><text class="selected-food-meta">{{selectedFoodMacroLine}}</text></view>
+              <text class="selected-food-status">已选</text>
+            </view>
+
+            <view wx:if="{{!foodSearchOpen}}" class="browse-food-trigger" bindtap="browseAllFoods" hover-class="food-search-result-pressed" role="button" aria-label="{{selectedFoodId ? '浏览或更换食物' : '浏览全部食材'}}">
+              <view class="browse-food-icon" aria-hidden="true"></view>
+              <view class="browse-food-copy"><text>{{selectedFoodId ? '浏览或更换食物' : '浏览全部食材'}}</text><small>{{foods.length}} 种常见与自定义食物</small></view>
+              <view class="browse-food-arrow" aria-hidden="true"></view>
+            </view>
+
+            <view wx:if="{{foodSearchOpen}}" class="food-search-results">
+              <view class="food-results-header"><view><text>{{foodSearchQuery ? '搜索结果' : '全部食材'}}</text><small>{{foodSearchResults.length}} 种</small></view><view class="close-food-browser" catchtap="closeFoodBrowser" role="button" aria-label="收起食材列表">收起</view></view>
+              <view wx:if="{{foodSearchResults.length}}" role="list" aria-label="{{foodSearchQuery ? '食物搜索结果' : '全部食材'}}">
+                <view wx:for="{{foodSearchResults}}" wx:key="id" class="food-search-result" data-id="{{item.id}}" bindtap="selectFoodFromSearch" hover-class="food-search-result-pressed" role="button" aria-label="选择 {{item.name}}，{{item.macroLine}}">
+                  <view class="food-result-copy"><view class="food-result-title"><text>{{item.name}}</text><small class="{{item.source}}">{{item.sourceLabel}}</small></view><text class="food-result-meta">{{item.macroLine}}</text></view>
+                  <view class="food-result-arrow" aria-hidden="true"></view>
+                </view>
               </view>
-            </picker>
+              <view wx:else class="food-search-empty" role="status"><text>没有找到“{{foodSearchQuery}}”</text><small>试试更短的名称片段，或先在食物表新增自定义食物。</small></view>
+            </view>
           </view>
 
           <view class="food-grid">
@@ -83,9 +105,9 @@
     </scroll-view>
 
     <view class="sheet-actions">
-      <view class="sheet-action primary {{saving ? 'disabled' : ''}}" hover-class="button-pressed" bindtap="saveRecord" role="button" aria-label="{{isEditing ? '保存修改' : '保存记录'}}">{{saving ? '正在保存' : (isEditing ? '保存修改' : '保存记录')}}</view>
-      <view wx:if="{{isEditing}}" class="sheet-action danger" hover-class="button-pressed" bindtap="requestDelete" role="button" aria-label="删除这条记录">删除这条记录</view>
-      <view class="sheet-action cancel" hover-class="button-pressed" bindtap="requestClose" role="button" aria-label="取消">取消</view>
+      <view class="sheet-action primary {{saving ? 'disabled' : ''}}" hover-class="app-action-pressed" bindtap="saveRecord" role="button" aria-label="{{isEditing ? '保存修改' : '保存记录'}}">{{saving ? '正在保存' : (isEditing ? '保存修改' : '保存记录')}}</view>
+      <view wx:if="{{isEditing}}" class="sheet-action danger" hover-class="app-action-pressed" bindtap="requestDelete" role="button" aria-label="删除这条记录">删除这条记录</view>
+      <view class="sheet-action cancel" hover-class="app-action-pressed" bindtap="requestClose" role="button" aria-label="取消">取消</view>
     </view>
   </view>
 </view>

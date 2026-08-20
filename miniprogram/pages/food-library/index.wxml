@@ -1,0 +1,86 @@
+<view class="food-table-screen {{activeSource === 'custom' ? 'has-bottom-action' : ''}}">
+  <view class="source-switch" role="tablist" aria-label="食物来源">
+    <button wx:for="{{sourceOptions}}" wx:key="key" class="source-tab {{activeSource === item.key ? 'active' : ''}}" data-source="{{item.key}}" bindtap="selectSource" hover-class="button-pressed" role="tab" aria-selected="{{activeSource === item.key}}">
+      <text>{{item.label}}</text>
+    </button>
+  </view>
+
+  <view class="macro-filter" role="tablist" aria-label="三大营养素分类">
+    <button wx:for="{{macroFilters}}" wx:key="key" class="macro-chip {{item.key}} {{activeMacro === item.key ? 'active' : ''}}" data-macro="{{item.key}}" bindtap="selectMacro" hover-class="button-pressed" role="tab" aria-selected="{{activeMacro === item.key}}">
+      <view class="macro-chip-body"><view class="macro-icon" aria-hidden="true"><i></i></view><text>{{item.label}}</text><small>{{item.count}}</small></view>
+    </button>
+  </view>
+
+  <view wx:if="{{error}}" class="error-banner" role="alert">
+    <text>{{error}}；常见食物仍可查看。</text>
+    <button bindtap="retry" hover-class="button-pressed">重新读取</button>
+  </view>
+
+  <view wx:if="{{showCustomLoading}}" class="inline-loading"><view></view><text>正在读取自定义食物…</text></view>
+
+  <view wx:elif="{{visibleFoods.length}}" class="food-list" role="list">
+    <view wx:for="{{visibleFoods}}" wx:key="id" class="food-item {{item.editable ? 'editable' : ''}}" data-id="{{item.id}}" bindtap="onFoodTap" hover-class="{{item.hoverClass}}" role="{{item.role}}" aria-label="{{item.ariaLabel}}">
+      <view class="food-item-main">
+        <view class="food-item-head">
+          <text class="food-name">{{item.name}}</text>
+          <view class="category-label {{item.macroCategory}}"><i></i><text>{{item.macroCategoryLabel}}</text></view>
+        </view>
+        <view class="food-detail-row">
+          <text class="food-basis">{{item.basisLabel}}</text>
+          <text class="macro-inline carb">碳{{item.carbLabel}}</text>
+          <text class="macro-inline protein">蛋{{item.proteinLabel}}</text>
+          <text class="macro-inline fat">脂{{item.fatLabel}}</text>
+          <text class="food-calories">{{item.calories}} kcal</text>
+        </view>
+      </view>
+      <view wx:if="{{item.editable}}" class="edit-chevron" aria-hidden="true"></view>
+    </view>
+  </view>
+
+  <view wx:else class="empty-state">
+    <view class="empty-orbit" aria-hidden="true"></view>
+    <text class="empty-title">{{emptyTitle}}</text>
+    <text class="empty-copy">{{emptyCopy}}</text>
+    <button wx:if="{{!showEmptyAdd}}" class="empty-action secondary" bindtap="resetMacro" hover-class="button-pressed">查看全部</button>
+  </view>
+
+  <view class="source-note">
+    <text wx:if="{{activeSource === 'common'}}">常见食物来自本地种子库，按每 100g 或 100ml 展示，不代表营养建议。</text>
+    <text wx:else>编辑或删除只影响之后新增的记录；历史饮食始终保留创建时的营养快照。</text>
+  </view>
+
+  <view wx:if="{{activeSource === 'custom' && !editorVisible && !undoVisible}}" class="food-bottom-action">
+    <view class="app-action app-action--primary" bindtap="openAddFood" hover-class="app-action-pressed" role="button" aria-label="新增自定义食物">＋ 新增自定义食物</view>
+  </view>
+
+  <view wx:if="{{editorVisible}}" class="editor-layer">
+    <view class="editor-mask" bindtap="requestClose" catchtouchmove="stopEvent"></view>
+    <view class="editor-panel" catchtap="stopEvent" role="dialog" aria-label="{{editingFoodId ? '编辑自定义食物' : '新增自定义食物'}}">
+      <view class="sheet-handle"></view>
+      <view class="editor-header">
+        <text class="editor-eyebrow">MY FOOD</text>
+        <text class="editor-title">{{editingFoodId ? '编辑自定义食物' : '新增自定义食物'}}</text>
+        <text class="editor-copy">营养数据按每 100g 填写；系统会按含量最高的宏量营养素自动分类。</text>
+      </view>
+      <scroll-view class="editor-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="editor-content">
+          <view class="form-field"><text class="field-label">食物名称</text><view class="input-shell"><input maxlength="24" value="{{foodForm.name}}" data-field="name" bindinput="onFoodInput" placeholder="例如：自制燕麦杯" /></view></view>
+          <view class="form-grid">
+            <view class="form-field"><text class="field-label">碳水 · g</text><view class="input-shell"><input type="digit" value="{{foodForm.carbGrams}}" data-field="carbGrams" bindinput="onFoodInput" /></view></view>
+            <view class="form-field"><text class="field-label">蛋白质 · g</text><view class="input-shell"><input type="digit" value="{{foodForm.proteinGrams}}" data-field="proteinGrams" bindinput="onFoodInput" /></view></view>
+            <view class="form-field"><text class="field-label">脂肪 · g</text><view class="input-shell"><input type="digit" value="{{foodForm.fatGrams}}" data-field="fatGrams" bindinput="onFoodInput" /></view></view>
+          </view>
+          <view class="food-preview"><view><text>每 100g</text><b>{{foodPreviewCalories}} kcal</b></view><small>历史条目会保留记录当时的名称和营养快照。</small></view>
+          <view wx:if="{{formError}}" class="form-error" role="alert">{{formError}}</view>
+        </view>
+      </scroll-view>
+      <view class="sheet-actions">
+        <view class="sheet-action primary {{saving ? 'disabled' : ''}}" bindtap="saveFood" hover-class="app-action-pressed" role="button" aria-label="{{editingFoodId ? '保存修改' : '新增食物'}}">{{saving ? '正在保存' : (editingFoodId ? '保存修改' : '新增食物')}}</view>
+        <view wx:if="{{editingFoodId}}" class="sheet-action danger {{saving ? 'disabled' : ''}}" bindtap="requestDeleteFood" hover-class="app-action-pressed" role="button" aria-label="删除自定义食物">删除自定义食物</view>
+        <view class="sheet-action cancel {{saving ? 'disabled' : ''}}" bindtap="requestClose" hover-class="app-action-pressed" role="button" aria-label="取消">取消</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{undoVisible}}" class="undo-banner"><text>食物已删除</text><view class="undo-action {{undoBusy ? 'disabled' : ''}}" bindtap="undoDelete" role="button">{{undoBusy ? '恢复中' : '撤销'}}</view></view>
+</view>

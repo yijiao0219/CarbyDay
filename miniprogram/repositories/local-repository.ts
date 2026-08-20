@@ -11,7 +11,8 @@ import type {
   WeekSchedule,
   WeeklyPlan,
 } from '../types/domain'
-import { assertSupportedSchema } from '../storage/migrations'
+import { mapStorageError } from '../storage/errors'
+import { migrateStoredValue } from '../storage/migrations'
 import { STORAGE_KEYS } from '../storage/keys'
 
 interface StorageSnapshot {
@@ -34,7 +35,7 @@ function readStorage<T>(key: string): Promise<T | null> {
           resolve(null)
           return
         }
-        reject(new Error(error.errMsg || `读取 ${key} 失败`))
+        reject(mapStorageError(error, '读取'))
       },
     })
   })
@@ -46,7 +47,7 @@ function writeStorage(key: string, data: unknown): Promise<void> {
       key,
       data,
       success: () => resolve(),
-      fail: (error) => reject(new Error(error.errMsg || `写入 ${key} 失败`)),
+      fail: (error) => reject(mapStorageError(error, '写入')),
     })
   })
 }
@@ -61,7 +62,7 @@ function removeStorage(key: string): Promise<void> {
           resolve()
           return
         }
-        reject(new Error(error.errMsg || `恢复 ${key} 失败`))
+        reject(mapStorageError(error, '删除'))
       },
     })
   })
@@ -80,30 +81,38 @@ async function restoreSnapshot(snapshot: StorageSnapshot): Promise<void> {
   await removeStorage(snapshot.key)
 }
 
+async function readVersionedStorage<T extends { schemaVersion: number }>(key: string): Promise<T | null> {
+  const raw = await readStorage<unknown>(key)
+  if (raw === null) return null
+  try {
+    const result = migrateStoredValue<T>(raw, key)
+    if (result.migrated) await writeStorage(key, result.value)
+    return result.value
+  } catch (error) {
+    throw mapStorageError(error, '读取')
+  }
+}
+
 export class WxLocalRepository implements CarbyDayRepository {
   async getMeta(): Promise<AppMeta | null> {
-    return readStorage<AppMeta>(STORAGE_KEYS.meta)
+    return readVersionedStorage<AppMeta>(STORAGE_KEYS.meta)
   }
 
   async getProfile(): Promise<Profile | null> {
-    const value = await readStorage<Profile>(STORAGE_KEYS.profile)
-    return value ? assertSupportedSchema(value, STORAGE_KEYS.profile) : null
+    return readVersionedStorage<Profile>(STORAGE_KEYS.profile)
   }
 
   async getMacroRules(): Promise<MacroRules | null> {
-    const value = await readStorage<MacroRules>(STORAGE_KEYS.macroRules)
-    return value ? assertSupportedSchema(value, STORAGE_KEYS.macroRules) : null
+    return readVersionedStorage<MacroRules>(STORAGE_KEYS.macroRules)
   }
 
   async getSchedule(): Promise<WeekSchedule | null> {
-    const value = await readStorage<WeekSchedule>(STORAGE_KEYS.schedule)
-    return value ? assertSupportedSchema(value, STORAGE_KEYS.schedule) : null
+    return readVersionedStorage<WeekSchedule>(STORAGE_KEYS.schedule)
   }
 
   async getWeeklyPlan(weekId: string): Promise<WeeklyPlan | null> {
     const key = STORAGE_KEYS.plan(weekId)
-    const value = await readStorage<WeeklyPlan>(key)
-    return value ? assertSupportedSchema(value, key) : null
+    return readVersionedStorage<WeeklyPlan>(key)
   }
 
   async saveWeeklyPlan(plan: WeeklyPlan): Promise<void> {
@@ -112,8 +121,7 @@ export class WxLocalRepository implements CarbyDayRepository {
 
   async getDynamicPlan(weekId: string): Promise<WeeklyPlan | null> {
     const key = STORAGE_KEYS.dynamicPlan(weekId)
-    const value = await readStorage<WeeklyPlan>(key)
-    return value ? assertSupportedSchema(value, key) : null
+    return readVersionedStorage<WeeklyPlan>(key)
   }
 
   async saveDynamicPlan(plan: WeeklyPlan): Promise<void> {
@@ -140,16 +148,22 @@ export class WxLocalRepository implements CarbyDayRepository {
 
   async getFoodRecordsByMonth(yearMonth: string): Promise<FoodRecord[]> {
     const key = STORAGE_KEYS.records(yearMonth)
-    const value = await readStorage<RecordsMonth>(key)
+    const value = await readVersionedStorage<RecordsMonth>(key)
     if (!value) return []
-    const aggregate = assertSupportedSchema(value, key)
+    const aggregate = value
     if (aggregate.yearMonth !== yearMonth || !Array.isArray(aggregate.records)) {
       throw new Error(`${key} 的月份聚合结构无效`)
     }
     if (aggregate.records.some((record) => !record.date.startsWith(yearMonth))) {
       throw new Error(`${key} 包含不属于该月份的记录`)
     }
-    return aggregate.records.map((record) => assertSupportedSchema(record, `${key}.${record.id}`))
+    return aggregate.records.map((record) => {
+      try {
+        return migrateStoredValue<FoodRecord>(record, `${key}.${record.id}`).value
+      } catch (error) {
+        throw mapStorageError(error, '读取')
+      }
+    })
   }
 
   async saveFoodRecord(record: FoodRecord): Promise<void> {
@@ -170,11 +184,17 @@ export class WxLocalRepository implements CarbyDayRepository {
   }
 
   async getCustomFoods(includeDeleted = false): Promise<CustomFood[]> {
-    const value = await readStorage<CustomFoodsCollection>(STORAGE_KEYS.foods)
+    const value = await readVersionedStorage<CustomFoodsCollection>(STORAGE_KEYS.foods)
     if (!value) return []
-    const aggregate = assertSupportedSchema(value, STORAGE_KEYS.foods)
+    const aggregate = value
     if (!Array.isArray(aggregate.foods)) throw new Error('自定义食物数据结构无效')
-    const foods = aggregate.foods.map((food) => assertSupportedSchema(food, `${STORAGE_KEYS.foods}.${food.id}`))
+    const foods = aggregate.foods.map((food) => {
+      try {
+        return migrateStoredValue<CustomFood>(food, `${STORAGE_KEYS.foods}.${food.id}`).value
+      } catch (error) {
+        throw mapStorageError(error, '读取')
+      }
+    })
     return includeDeleted ? foods : foods.filter((food) => !food.deletedAt)
   }
 

@@ -1,10 +1,15 @@
 import { completeInitialSetup } from '../../application/initial-setup'
 import { calculateMacroTargets } from '../../domain/macro-calculator'
+import { validateMacroInputValue } from '../../domain/macro-input'
+import type { MacroInputField } from '../../domain/macro-input'
 import { RECOMMENDED_SCHEDULE } from '../../domain/plan-generator'
+import { inspectLocalData } from '../../storage/data-management'
+import { latestBackupFileStore } from '../../storage/backup-file'
+import { createWxLocalDataPort } from '../../storage/local-data-port'
 import type { DayType, MacroTargets } from '../../types/domain'
 import { getWeekdayLabel } from '../../utils/date'
 
-type NumericField = 'weightKg' | 'carbGramsPerKg' | 'proteinGramsPerKg' | 'fatGramsPerKg'
+type NumericField = MacroInputField
 
 interface NumericInputEvent {
   currentTarget: { dataset: { field: NumericField } }
@@ -35,9 +40,8 @@ function toNumber(value: string): number {
   return Number.parseFloat(value)
 }
 
-function validateValue(value: string): string {
-  const parsed = toNumber(value)
-  return Number.isFinite(parsed) && parsed > 0 ? '' : '请输入大于 0 的数字'
+function validateValue(field: NumericField, value: string): string {
+  return validateMacroInputValue(field, toNumber(value))
 }
 
 function targetView(type: DayType, target: MacroTargets) {
@@ -80,11 +84,30 @@ Page({
     counts: { high: 2, mid: 3, low: 2 },
     weeklyCarb: 826,
     weeklyFat: 330,
+    guardrailNote: '',
     targetRows: [] as ReturnType<typeof targetView>[],
+    hasRecoverableBackup: false,
   },
 
   onLoad() {
     this.refreshPreview()
+    void this.loadRecoveryStatus()
+  },
+
+  async loadRecoveryStatus() {
+    try {
+      const status = await inspectLocalData(
+        createWxLocalDataPort(),
+        await latestBackupFileStore.load(),
+      )
+      this.setData({ hasRecoverableBackup: status.hasBackup })
+    } catch {
+      this.setData({ hasRecoverableBackup: false })
+    }
+  },
+
+  openDataManagement() {
+    wx.navigateTo({ url: '/pages/data-management/index' })
   },
 
   onNumericInput(event: NumericInputEvent) {
@@ -92,7 +115,6 @@ Page({
     this.setData({
       [`form.${field}`]: event.detail.value,
       [`errors.${field}`]: '',
-      focusedField: '',
       formError: '',
     })
     this.refreshPreview()
@@ -100,12 +122,16 @@ Page({
 
   onNumericBlur(event: NumericInputEvent) {
     const field = event.currentTarget.dataset.field
-    this.setData({ [`errors.${field}`]: validateValue(event.detail.value) })
+    this.setData({
+      [`errors.${field}`]: validateValue(field, event.detail.value),
+      focusedField: this.data.focusedField === field ? '' : this.data.focusedField,
+    })
   },
 
   refreshPreview() {
     const values = this.data.form
-    const hasInvalidValue = Object.values(values).some((value) => validateValue(value) !== '')
+    const hasInvalidValue = (Object.keys(values) as NumericField[])
+      .some((field) => validateValue(field, values[field]) !== '')
     if (hasInvalidValue) {
       this.setData({ targetRows: [] })
       return
@@ -123,6 +149,9 @@ Page({
         counts: result.counts,
         weeklyCarb: Math.round(result.weeklyCarbGrams),
         weeklyFat: Math.round(result.weeklyFatGrams),
+        guardrailNote: result.calorieGuardrail.adjusted
+          ? `热量差异保护已将循环强度收窄至 ${Math.round(result.calorieGuardrail.cycleIntensity * 100)}%`
+          : '三类日热量均在周日均值上下 20% 的产品保护范围内',
         targetRows: TARGET_ORDER.map((type) => targetView(type, result.targets[type])),
       })
     } catch (error) {
@@ -136,7 +165,8 @@ Page({
   goNext() {
     if (this.data.step === 1) {
       const errors = Object.fromEntries(
-        Object.entries(this.data.form).map(([field, value]) => [field, validateValue(value)]),
+        (Object.entries(this.data.form) as [NumericField, string][])
+          .map(([field, value]) => [field, validateValue(field, value)]),
       ) as Record<NumericField, string>
       this.setData({ errors })
       if (Object.values(errors).some(Boolean)) {
@@ -160,11 +190,6 @@ Page({
   goBack() {
     if (this.data.saving) return
     this.setData({ step: Math.max(this.data.step - 1, 1), formError: '' })
-  },
-
-  exitSetup() {
-    if (this.data.saving) return
-    wx.reLaunch({ url: '/pages/today/index' })
   },
 
   onCycleDay(event: ScheduleTapEvent) {

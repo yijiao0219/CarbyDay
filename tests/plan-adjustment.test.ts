@@ -14,8 +14,8 @@ const rules: MacroRules = {
   carbGramsPerKg: 2,
   proteinGramsPerKg: 1.2,
   fatGramsPerKg: 0.8,
-  carbShares: { high: 0.5, mid: 0.35, low: 0.15 },
-  fatShares: { high: 0.15, mid: 0.35, low: 0.5 },
+  carbShares: { high: 1.3, mid: 1, low: 0.7 },
+  fatShares: { high: 0.9, mid: 1, low: 1.1 },
 }
 const schedule: WeekSchedule = {
   ...meta,

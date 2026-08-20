@@ -1,32 +1,16 @@
-import {
-  deleteCustomFood,
-  saveEditedCustomFood,
-  saveNewCustomFood,
-  undoDeleteCustomFood,
-} from '../../application/custom-food-service'
 import { updatePlanSettings } from '../../application/plan-settings'
+import { COMMON_FOOD_TABLE_RECORDS } from '../../domain/food-table'
 import { calculateMacroTargets } from '../../domain/macro-calculator'
-import type { CustomFoodInput } from '../../domain/custom-foods'
-import type { CustomFood, DayType, MacroRules, Profile } from '../../types/domain'
+import { validateMacroInputValue } from '../../domain/macro-input'
+import type { MacroInputField } from '../../domain/macro-input'
+import type { DayType, MacroRules, Profile } from '../../types/domain'
 
-type ParamField = 'weightKg' | 'carbGramsPerKg' | 'proteinGramsPerKg' | 'fatGramsPerKg'
-type FoodField = 'name' | 'carbGrams' | 'proteinGrams' | 'fatGrams'
+type ParamField = MacroInputField
 
 const TYPE_LABELS: Record<DayType, string> = { high: '高碳', mid: '中碳', low: '低碳' }
-let deletedFoodForUndo: CustomFood | null = null
-let undoTimer: ReturnType<typeof setTimeout> | undefined
 
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1)
-}
-
-function foodView(food: CustomFood) {
-  return {
-    id: food.id,
-    name: food.name,
-    calories: food.per100g.calories,
-    detail: `每 100g · 碳水 ${formatNumber(food.per100g.carbGrams)}g · 蛋白质 ${formatNumber(food.per100g.proteinGrams)}g · 脂肪 ${formatNumber(food.per100g.fatGrams)}g`,
-  }
 }
 
 function targetView(type: DayType, targets: ReturnType<typeof calculateMacroTargets>['targets']) {
@@ -34,14 +18,9 @@ function targetView(type: DayType, targets: ReturnType<typeof calculateMacroTarg
   return `${TYPE_LABELS[type]} ${target.carbGrams}/${target.proteinGrams}/${target.fatGrams}g · ${target.calories} kcal`
 }
 
-function parsePositive(value: string): number | null {
+function parseValue(field: ParamField, value: string): number | null {
   const number = Number.parseFloat(value)
-  return Number.isFinite(number) && number > 0 ? number : null
-}
-
-function parseNonNegative(value: string): number | null {
-  const number = Number.parseFloat(value)
-  return Number.isFinite(number) && number >= 0 ? number : null
+  return validateMacroInputValue(field, number) ? null : number
 }
 
 Page({
@@ -57,19 +36,15 @@ Page({
     proteinLabel: '',
     fatLabel: '',
     proteinTarget: 0,
-    customFoods: [] as ReturnType<typeof foodView>[],
-    customFoodEntities: [] as CustomFood[],
-    editor: '' as '' | 'params' | 'food',
-    editingFoodId: '',
+    commonFoodCount: COMMON_FOOD_TABLE_RECORDS.length,
+    customFoodCount: 0,
+    editorVisible: false,
     dirty: false,
     saving: false,
     formError: '',
     paramForm: { weightKg: '', carbGramsPerKg: '', proteinGramsPerKg: '', fatGramsPerKg: '' },
     paramPreview: { high: '', mid: '', low: '' },
-    foodForm: { name: '', carbGrams: '', proteinGrams: '', fatGrams: '' },
-    foodPreviewCalories: 0,
-    undoVisible: false,
-    undoBusy: false,
+    paramGuardrailNote: '',
   },
 
   onShow() {
@@ -77,9 +52,7 @@ Page({
   },
 
   onUnload() {
-    if (undoTimer) clearTimeout(undoTimer)
-    undoTimer = undefined
-    deletedFoodForUndo = null
+    wx.disableAlertBeforeUnload()
   },
 
   async loadMine() {
@@ -96,7 +69,9 @@ Page({
         wx.reLaunch({ url: '/pages/onboarding/index' })
         return
       }
-      const scheduleTypes = [...schedule.days].sort((left, right) => left.weekday - right.weekday).map((day) => day.dayType)
+      const scheduleTypes = [...schedule.days]
+        .sort((left, right) => left.weekday - right.weekday)
+        .map((day) => day.dayType)
       const calculation = calculateMacroTargets({
         weightKg: profile.weightKg,
         carbGramsPerKg: rules.carbGramsPerKg,
@@ -117,8 +92,7 @@ Page({
         proteinLabel: formatNumber(rules.proteinGramsPerKg),
         fatLabel: formatNumber(rules.fatGramsPerKg),
         proteinTarget: calculation.dailyProteinGrams,
-        customFoods: foods.map(foodView),
-        customFoodEntities: foods,
+        customFoodCount: foods.length,
       })
     } catch (error) {
       this.setData({ loading: false, error: error instanceof Error ? error.message : '个人设置读取失败' })
@@ -128,8 +102,12 @@ Page({
   openParams() {
     const { profile, rules } = this.data
     if (!profile || !rules) return
+    wx.enableAlertBeforeUnload({ message: '放弃本次修改？未保存的输入不会保留。' })
     this.setData({
-      editor: 'params', dirty: false, saving: false, formError: '',
+      editorVisible: true,
+      dirty: false,
+      saving: false,
+      formError: '',
       paramForm: {
         weightKg: formatNumber(profile.weightKg),
         carbGramsPerKg: formatNumber(rules.carbGramsPerKg),
@@ -140,84 +118,79 @@ Page({
     this.refreshParamPreview()
   },
 
-  openAddFood() {
-    this.setData({
-      editor: 'food', editingFoodId: '', dirty: false, saving: false, formError: '',
-      foodForm: { name: '', carbGrams: '', proteinGrams: '', fatGrams: '' },
-      foodPreviewCalories: 0,
-    })
+  openFoodTable() {
+    wx.navigateTo({ url: '/pages/food-library/index' })
   },
 
-  openEditFood(event: { currentTarget: { dataset: { id: string } } }) {
-    const food = this.data.customFoodEntities.find((item) => item.id === event.currentTarget.dataset.id)
-    if (!food) return
-    this.setData({
-      editor: 'food', editingFoodId: food.id, dirty: false, saving: false, formError: '',
-      foodForm: {
-        name: food.name,
-        carbGrams: formatNumber(food.per100g.carbGrams),
-        proteinGrams: formatNumber(food.per100g.proteinGrams),
-        fatGrams: formatNumber(food.per100g.fatGrams),
-      },
-      foodPreviewCalories: food.per100g.calories,
-    })
+  openDataManagement() {
+    wx.navigateTo({ url: '/pages/data-management/index' })
   },
 
   onParamInput(event: { currentTarget: { dataset: { field: ParamField } }; detail: { value: string } }) {
-    this.setData({ [`paramForm.${event.currentTarget.dataset.field}`]: event.detail.value, dirty: true, formError: '' })
+    this.setData({
+      [`paramForm.${event.currentTarget.dataset.field}`]: event.detail.value,
+      dirty: true,
+      formError: '',
+    })
     this.refreshParamPreview()
-  },
-
-  onFoodInput(event: { currentTarget: { dataset: { field: FoodField } }; detail: { value: string } }) {
-    this.setData({ [`foodForm.${event.currentTarget.dataset.field}`]: event.detail.value, dirty: true, formError: '' })
-    this.refreshFoodPreview()
   },
 
   refreshParamPreview() {
     const form = this.data.paramForm
     const values = {
-      weightKg: parsePositive(form.weightKg),
-      carbGramsPerKg: parsePositive(form.carbGramsPerKg),
-      proteinGramsPerKg: parsePositive(form.proteinGramsPerKg),
-      fatGramsPerKg: parsePositive(form.fatGramsPerKg),
+      weightKg: parseValue('weightKg', form.weightKg),
+      carbGramsPerKg: parseValue('carbGramsPerKg', form.carbGramsPerKg),
+      proteinGramsPerKg: parseValue('proteinGramsPerKg', form.proteinGramsPerKg),
+      fatGramsPerKg: parseValue('fatGramsPerKg', form.fatGramsPerKg),
     }
     if (Object.values(values).some((value) => value === null) || this.data.schedule.length !== 7) return
     try {
       const result = calculateMacroTargets({
-        weightKg: values.weightKg!, carbGramsPerKg: values.carbGramsPerKg!,
-        proteinGramsPerKg: values.proteinGramsPerKg!, fatGramsPerKg: values.fatGramsPerKg!,
+        weightKg: values.weightKg!,
+        carbGramsPerKg: values.carbGramsPerKg!,
+        proteinGramsPerKg: values.proteinGramsPerKg!,
+        fatGramsPerKg: values.fatGramsPerKg!,
+        carbShares: this.data.rules?.carbShares,
+        fatShares: this.data.rules?.fatShares,
         schedule: this.data.schedule,
       })
-      this.setData({ paramPreview: {
-        high: targetView('high', result.targets), mid: targetView('mid', result.targets), low: targetView('low', result.targets),
-      } })
+      this.setData({
+        paramPreview: {
+          high: targetView('high', result.targets),
+          mid: targetView('mid', result.targets),
+          low: targetView('low', result.targets),
+        },
+        paramGuardrailNote: result.calorieGuardrail.adjusted
+          ? `热量差异保护已将循环强度收窄至 ${Math.round(result.calorieGuardrail.cycleIntensity * 100)}%`
+          : `7 日平均 ${result.calorieGuardrail.averageCalories} kcal；三类日差异在上下 20% 内`,
+      })
     } catch {
-      this.setData({ paramPreview: { high: '', mid: '', low: '' } })
+      this.setData({ paramPreview: { high: '', mid: '', low: '' }, paramGuardrailNote: '' })
     }
-  },
-
-  refreshFoodPreview() {
-    const form = this.data.foodForm
-    const carb = parseNonNegative(form.carbGrams) ?? 0
-    const protein = parseNonNegative(form.proteinGrams) ?? 0
-    const fat = parseNonNegative(form.fatGrams) ?? 0
-    this.setData({ foodPreviewCalories: Math.round(carb * 4 + protein * 4 + fat * 9) })
   },
 
   async saveParams() {
     if (this.data.saving) return
     const form = this.data.paramForm
-    const values = {
-      weightKg: parsePositive(form.weightKg), carbGramsPerKg: parsePositive(form.carbGramsPerKg),
-      proteinGramsPerKg: parsePositive(form.proteinGramsPerKg), fatGramsPerKg: parsePositive(form.fatGramsPerKg),
+    const rawValues = {
+      weightKg: Number.parseFloat(form.weightKg),
+      carbGramsPerKg: Number.parseFloat(form.carbGramsPerKg),
+      proteinGramsPerKg: Number.parseFloat(form.proteinGramsPerKg),
+      fatGramsPerKg: Number.parseFloat(form.fatGramsPerKg),
     }
-    if (Object.values(values).some((value) => value === null)) {
-      this.setData({ formError: '体重和三项倍数都必须是大于 0 的数字' })
+    const firstError = (Object.keys(rawValues) as ParamField[])
+      .map((field) => validateMacroInputValue(field, rawValues[field]))
+      .find(Boolean)
+    if (firstError) {
+      this.setData({ formError: firstError })
       return
     }
     this.setData({ saving: true, formError: '' })
     try {
-      await updatePlanSettings(getApp<IAppOption>().globalData.repository, values as Record<ParamField, number>)
+      await updatePlanSettings(
+        getApp<IAppOption>().globalData.repository,
+        rawValues,
+      )
       this.closeNow()
       await this.loadMine()
       wx.showToast({ title: '未来目标已更新', icon: 'success' })
@@ -226,91 +199,25 @@ Page({
     }
   },
 
-  buildFoodInput(): CustomFoodInput | null {
-    const form = this.data.foodForm
-    const carbGrams = parseNonNegative(form.carbGrams)
-    const proteinGrams = parseNonNegative(form.proteinGrams)
-    const fatGrams = parseNonNegative(form.fatGrams)
-    if (!form.name.trim()) { this.setData({ formError: '请填写食物名称' }); return null }
-    if (carbGrams === null || proteinGrams === null || fatGrams === null) {
-      this.setData({ formError: '三项营养素必须是大于或等于 0 的数字' }); return null
-    }
-    return { name: form.name, carbGrams, proteinGrams, fatGrams }
-  },
-
-  async saveFood() {
-    if (this.data.saving) return
-    const input = this.buildFoodInput()
-    if (!input) return
-    this.setData({ saving: true, formError: '' })
-    try {
-      const repository = getApp<IAppOption>().globalData.repository
-      const existing = this.data.customFoodEntities.find((item) => item.id === this.data.editingFoodId)
-      if (existing) await saveEditedCustomFood(repository, existing, input)
-      else await saveNewCustomFood(repository, input)
-      const title = existing ? '食物已更新' : '食物已新增'
-      this.closeNow()
-      await this.loadMine()
-      wx.showToast({ title, icon: 'success' })
-    } catch (error) {
-      this.setData({ saving: false, formError: error instanceof Error ? error.message : '食物保存失败' })
-    }
-  },
-
-  async requestDeleteFood() {
-    const food = this.data.customFoodEntities.find((item) => item.id === this.data.editingFoodId)
-    if (!food || this.data.saving) return
-    const confirmed = await new Promise<boolean>((resolve) => wx.showModal({
-      title: '删除这个自定义食物？',
-      content: '之后新增记录将不能再选择它；已经保存的历史饮食仍保留原始营养快照。',
-      confirmText: '删除', confirmColor: '#B64A45', cancelText: '保留',
-      success: (result) => resolve(result.confirm), fail: () => resolve(false),
-    }))
-    if (!confirmed) return
-    this.setData({ saving: true })
-    try {
-      deletedFoodForUndo = await deleteCustomFood(getApp<IAppOption>().globalData.repository, food)
-      this.closeNow()
-      await this.loadMine()
-      this.showUndo()
-    } catch (error) {
-      this.setData({ saving: false, formError: error instanceof Error ? error.message : '删除失败' })
-    }
-  },
-
-  showUndo() {
-    if (undoTimer) clearTimeout(undoTimer)
-    this.setData({ undoVisible: true, undoBusy: false })
-    undoTimer = setTimeout(() => {
-      deletedFoodForUndo = null
-      this.setData({ undoVisible: false, undoBusy: false })
-    }, 4500)
-  },
-
-  async undoDelete() {
-    if (!deletedFoodForUndo || this.data.undoBusy) return
-    if (undoTimer) clearTimeout(undoTimer)
-    this.setData({ undoBusy: true })
-    try {
-      await undoDeleteCustomFood(getApp<IAppOption>().globalData.repository, deletedFoodForUndo)
-      deletedFoodForUndo = null
-      this.setData({ undoVisible: false, undoBusy: false })
-      await this.loadMine()
-      wx.showToast({ title: '已恢复食物', icon: 'success' })
-    } catch (error) {
-      this.setData({ undoBusy: false })
-      wx.showToast({ title: error instanceof Error ? error.message : '恢复失败', icon: 'none' })
-    }
-  },
-
   requestClose() {
     if (this.data.saving) return
-    if (!this.data.dirty) { this.closeNow(); return }
-    wx.showModal({ title: '放弃本次修改？', content: '未保存的输入不会保留。', confirmText: '放弃', confirmColor: '#B64A45', cancelText: '继续填写', success: ({ confirm }) => { if (confirm) this.closeNow() } })
+    if (!this.data.dirty) {
+      this.closeNow()
+      return
+    }
+    wx.showModal({
+      title: '放弃本次修改？',
+      content: '未保存的输入不会保留。',
+      confirmText: '放弃',
+      confirmColor: '#B64A45',
+      cancelText: '继续填写',
+      success: ({ confirm }) => { if (confirm) this.closeNow() },
+    })
   },
 
   closeNow() {
-    this.setData({ editor: '', editingFoodId: '', dirty: false, saving: false, formError: '' })
+    wx.disableAlertBeforeUnload()
+    this.setData({ editorVisible: false, dirty: false, saving: false, formError: '' })
   },
 
   stopEvent() {},

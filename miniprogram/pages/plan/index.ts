@@ -158,4 +158,8 @@ Page({
   retry() {
     void this.loadPlan()
   },
+
+  openDataManagement() {
+    wx.navigateTo({ url: '/pages/data-management/index' })
+  },
 })

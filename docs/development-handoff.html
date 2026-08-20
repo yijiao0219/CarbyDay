@@ -10,7 +10,7 @@
 </head>
 <body><main class="page">
   <header class="topbar"><div class="brand"><img src="assets/carbyday-logo-mark-v1.svg" alt="">碳寻 · CarbyDay</div><div class="version">开发交付说明 V1.4 · 2026.08</div></header>
-  <section class="hero"><div class="kicker">COMPONENT & DATA HANDOFF</div><h1>从设计状态到<br>可实现的系统规则</h1><p>本文件将 P0 原型中的视觉 Token、组件职责、数据实体和同步关系映射为开发可直接讨论的结构。它不指定技术框架或后端实现，只固定已经通过设计验证的行为边界。</p><div class="meta"><span>逻辑宽度：375–430px</span><span>基准画板：390 × 844px</span><span>最小触控区：44 × 44px</span><span>状态不可只依赖颜色</span></div></section>
+  <section class="hero"><div class="kicker">COMPONENT &amp; DATA HANDOFF</div><h1>从设计状态到<br>可实现的系统规则</h1><p>本文件将 P0 原型中的视觉 Token、组件职责、数据实体和同步关系映射为开发可直接讨论的结构。它不指定技术框架或后端实现，只固定已经通过设计验证的行为边界。</p><div class="meta"><span>逻辑宽度：375–430px</span><span>基准画板：390 × 844px</span><span>最小触控区：44 × 44px</span><span>状态不可只依赖颜色</span></div></section>
 
   <section><div class="section-head"><h2>01 · 核心 Design Token</h2><p>Token 名称可映射到 CSS Variables、微信小程序样式变量或原生主题系统；数值是当前设计基线。</p></div>
     <div class="token-grid">
@@ -31,7 +31,7 @@
       <tr><td><code>PlanAdjustmentFlow</code></td><td>当前类型、原因、实际摄入、周计划</td><td>reason / type / preview / strategy / confirmed</td><td>选择、返回、确认</td><td>生成动态版本，不覆盖基准与实际记录</td></tr>
       <tr><td><code>WeekSchedule</code></td><td>7 日碳日、活动标签与每日宏量目标</td><td>base / dynamic / editing</td><td>点击日期循环切换类型</td><td>输出完整周安排、类型计数及每日碳水／蛋白质／脂肪目标</td></tr>
       <tr><td><code>MacroRuleForm</code></td><td>体重、碳水／蛋白质／脂肪基准倍数</td><td>valid / invalid / dirty</td><td>实时输入、保存、恢复默认</td><td>只重算未来目标；历史保持快照</td></tr>
-      <tr><td><code>CustomFoodLibrary</code></td><td>自定义食物数组</td><td>empty / populated</td><td>新增、编辑、删除</td><td>未来记录使用新值；历史不变</td></tr>
+      <tr><td><code>FoodTable</code></td><td>常见食物、自定义食物、来源分区、营养素分类</td><td>common / custom / filtered / empty</td><td>切换来源、按三大营养素筛选、新增、编辑、删除</td><td>常见食物只读；自定义食物未来记录使用新值，历史不变</td></tr>
       <tr><td><code>FeedbackLayer</code></td><td>反馈类型和文案</td><td>toast / confirm / loading / failed / offline</td><td>撤销、重试、取消</td><td>保留输入，恢复焦点，发布操作结果</td></tr>
     </tbody></table></div>
   </section>
@@ -77,15 +77,15 @@
 
   <section><div class="section-head"><h2>07 · 开发验收入口</h2><p>以下文档共同构成当前阶段交付。产品行为按产品规格、交互规格与原型追溯；微信小程序本地版的技术实现以专门技术方案为基线。</p></div><div class="links"><a href="product-spec.html">产品功能规格</a><a href="interaction-spec.html">交互规格</a><a href="miniprogram-local-technical-plan.html">小程序本地版技术方案</a><a href="carbyday-v2-prototype.html">P0 可交互原型</a><a href="design-system.html">视觉设计系统</a><a href="image-asset-spec.html">图片物料规范</a><a href="design-completion-checklist.html">设计完成度清单</a></div></section>
 
-  <section><div class="section-head"><h2>08 · 当前开发落点</h2><p>2026-08-20 已完成第 4 周“动态调整计划”的本地实现。本节记录实际落盘状态，后续 Agent 不应把当前实现误当成完整 P0。</p></div>
+  <section><div class="section-head"><h2>08 · 当前开发落点</h2><p>2026-08-20 已完成核心闭环与第 5 周“数据韧性”的代码实现，并通过微信开发者工具模拟器编译与启动检查。本节记录实际落盘状态；完整交互回归和双端真机验收仍是发布候选的现场门槛。</p></div>
     <div class="grid">
-      <article class="card"><h3>已落盘</h3><ul><li><code>MP-00</code> 原生 TypeScript 小程序工程与 Design Token。</li><li><code>MP-01</code> 宏量目标、热量、本地日期、周计划和食物克数换算纯函数。</li><li><code>MP-02</code> 仓储接口、微信异步存储、版本检查、首次设置回滚和按月记录聚合。</li><li><code>MP-03</code> 首次设置 → 今日目标 → 重启恢复。</li><li><code>MP-04a</code> 手动／食物记录、进度、编辑、软删除、4.5 秒撤销与快照。</li><li><code>MP-04b</code> 七日计划、历史汇总与详情、自定义食物、未来参数重算及历史快照保护。</li><li><code>MP-05</code> 非当前碳日选择、自由原因、调整前后预览、三种策略与独立动态版本；确认后同步今日、计划与历史，基准和实际记录不变。</li></ul></article>
-      <article class="card"><h3>代码入口</h3><ul><li><code>components/adjust-plan-sheet/</code>：类型与原因、调整前后预览、策略切换和最终确认。</li><li><code>domain/plan-adjustment.ts</code>：预算重分配、日期交换和只改今天三种纯计算策略。</li><li><code>application/plan-adjustment-service.ts</code>：加载基准／动态版本，确认后才写入独立动态存储。</li><li><code>pages/plan/</code>：基准／动态版本切换、七日色卡、营养矩阵与单日目标。</li><li><code>pages/history/</code>：最近两个月实际记录、动态调整原因与目标快照详情。</li><li><code>pages/mine/</code>：营养基准、自定义食物增删改与撤销。</li><li><code>application/plan-settings.ts</code>：仅重算生效日及未来计划，并使旧动态版本失效。</li><li><code>components/app-nav/</code>：四个主页面共用的原型样式底部导航。</li></ul></article>
-      <article class="card"><h3>下一工作包</h3><p>进入第 5 周 <code>MP-06</code>：补齐导出／恢复、存储容量与异常恢复演练，并在微信开发者工具和真机完成动态计划全链路视觉与交互回归。</p></article>
+      <article class="card"><h3>已落盘</h3><ul><li><code>MP-00</code> 原生 TypeScript 小程序工程与 Design Token。</li><li><code>MP-01</code> 宏量目标、热量、本地日期、周计划和食物克数换算纯函数。</li><li><code>MP-02</code> 仓储接口、微信异步存储、版本检查、首次设置回滚和按月记录聚合。</li><li><code>MP-03</code> 首次设置 → 今日目标 → 重启恢复。</li><li><code>MP-04a</code> 手动／食物记录、进度、编辑、软删除、4.5 秒撤销与快照。</li><li><code>MP-04b</code> 七日计划、历史汇总与详情、自定义食物、未来参数重算及历史快照保护。</li><li>本地食品数据库与食物表：两张源表共 29 条记录，23 条完整常见食品分来源与营养素展示，21 条每 100g 食品接入克重记录器。</li><li><code>MP-05</code> 非当前碳日选择、自由原因、调整前后预览、三种策略与独立动态版本；确认后同步今日、计划与历史，基准和实际记录不变。</li><li><code>MP-06a</code> 数据韧性：v1 → v2 单向迁移与回写、用户可见的存储异常、带校验值的 JSON 导出／导入、最近本机备份、清空双重确认、失败回滚和恢复入口；真机文件导出采用先生成、再由用户点击发送的两步流程。</li><li><code>MP-06b</code> 输入边界：体重 30–250kg、碳水 0.5–8、蛋白质 0.6–3.5、脂肪 0.3–2.5g/kg；界面明确这些是误填保护，不是个体营养建议。</li></ul></article>
+      <article class="card"><h3>代码入口</h3><ul><li><code>data/food-database.ts</code>：29 条标准化源记录、来源元数据与派生计算。</li><li><code>domain/preset-foods.ts</code>：当前克重记录器的完整性筛选、同名优先级与兼容适配。</li><li><code>domain/food-table.ts</code>：三大营养素分类、筛选与计数纯函数。</li><li><code>pages/food-library/</code>：常见／自定义分区、营养素筛选和自定义食物完整管理。</li><li><code>components/adjust-plan-sheet/</code>：类型与原因、调整前后预览、策略切换和最终确认。</li><li><code>domain/plan-adjustment.ts</code>：预算重分配、日期交换和只改今天三种纯计算策略。</li><li><code>application/plan-adjustment-service.ts</code>：加载基准／动态版本，确认后才写入独立动态存储。</li><li><code>pages/data-management/</code>：数据状态、JSON 导出／导入、最近备份恢复和安全清空。</li><li><code>storage/data-management.ts</code>：备份校验、事务替换、清空及失败回滚。</li><li><code>storage/migrations.ts</code>：逐版本单向迁移；读取成功后才回写。</li><li><code>domain/macro-input.ts</code>：首次设置和后续参数编辑共用的产品输入边界。</li><li><code>pages/mine/</code>：营养基准、食物表与数据管理入口。</li></ul></article>
+      <article class="card"><h3>下一验收包</h3><p>代码侧 <code>MP-06</code> 与微信开发者工具模拟器编译／启动检查已完成。下一步只做完整视觉／交互回归、强制关闭重启验证，以及至少一台 iOS 和一台 Android 真机的导出、恢复、键盘和安全区检查；详见《<a href="local-use-acceptance.html">本地长期使用验收单</a>》。</p></article>
     </div>
     <div class="notice" style="margin-top:14px"><strong>本地运行：</strong>仓库根目录执行 <code>pnpm install</code> 和 <code>pnpm run check</code>；微信开发者工具导入仓库根目录，工具按 <code>project.config.json</code> 读取 <code>miniprogram/</code>。项目 AppID 已配置；<code>project.private.config.json</code> 属于本机私有配置，不纳入版本库。</div>
-    <div class="notice danger" style="margin-top:10px"><strong>验收边界：</strong>类型检查、27 项单元测试、JSON 与 WXML 静态结构检查已通过；动态计划已经覆盖预算重分配、日期交换和只改今天三种策略。微信开发者工具内的视觉回归与 iOS/Android 真机仍待验证。<code>TODO-T02</code> 输入上限与 <code>TODO-T06</code> 正式预设食物数据来源仍待确认；当前预设食物继续明确标注为演示数据。</div>
+    <div class="notice danger" style="margin-top:10px"><strong>验收边界：</strong>类型检查与 60 项单元测试已通过，覆盖计算、记录、计划、食品库、跨周自动生成、v1 → v2 迁移、备份校验、导入恢复、清空回滚与输入边界。微信开发者工具 CLI 已成功打开项目并进入本地自动化模式；模拟器完成页面编译，今日页、我的页与数据管理页正常启动，数据管理导出流程执行成功，未发现项目脚本或模板的阻断错误。工具侧曾记录一次自动化路由超时，但同期页面已完成启动，判定为非阻断告警。完整视觉／交互回归与 iOS/Android 真机仍待现场验证；<code>TODO-T06</code> 仍是正式发布前的权威来源、许可与审核口径确认。</div>
   </section>
 
-  <p class="foot">本文件最初来源于阶段一设计交付，现已增加开发落点记录。已采纳的微信小程序本地版技术栈、数据契约、开发路线和测试门槛见《小程序本地版技术方案》；实施时不得改变本文件固定的产品不变量。</p>
+  <p class="foot">本文件最初来源于阶段一设计交付，现已增加开发落点记录。已采纳的微信小程序本地版技术栈、数据契约、开发路线和测试门槛见《小程序本地版技术方案》；食品字段与导入边界见《<a href="food-database-spec.html">本地食品数据库说明</a>》。实施时不得改变本文件固定的产品不变量。</p>
 </main></body></html>

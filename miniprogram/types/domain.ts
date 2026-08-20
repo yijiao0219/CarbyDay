@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 1 as const
+export const SCHEMA_VERSION = 2 as const
 
 export type DayType = 'high' | 'mid' | 'low'
 
@@ -52,6 +52,74 @@ export interface MacroValues {
   proteinGrams: number
   fatGrams: number
   calories: number
+}
+
+export type FoodDatabaseDataset = 'personal' | 'cn-reference'
+export type FoodDatabaseSourceSheet = '02_FoodDatabase' | '02A_CN_FoodCalorieDB'
+export type FoodNutrientUnit = 'g' | 'ml'
+export type FoodWeightType =
+  | 'unspecified'
+  | 'raw'
+  | 'cooked'
+  | 'edible'
+  | 'edible-raw'
+  | 'edible-cooked'
+  | 'packaged'
+  | 'liquid'
+
+export type FoodDataQualityStatus =
+  | 'package-label-verified'
+  | 'general-estimate'
+  | 'pending-package-label'
+  | 'prototype-reference'
+
+export interface FoodDatabaseRecord {
+  id: string
+  source: {
+    dataset: FoodDatabaseDataset
+    sheet: FoodDatabaseSourceSheet
+    row: number
+    sourceId: string
+  }
+  name: {
+    zh: string
+    en: string | null
+  }
+  classification: {
+    category: string | null
+    foodGroup: string
+    primaryMacroTag: string
+    secondaryMacroTag: string | null
+    brandOrSource: string | null
+  }
+  serving: {
+    nutrientBasis: {
+      amount: 100
+      unit: FoodNutrientUnit
+    }
+    defaultAmount: number
+    defaultUnit: FoodNutrientUnit
+    originalLabel: string
+    weightType: FoodWeightType
+  }
+  nutrients: {
+    energyKcal: number | null
+    proteinGrams: number | null
+    carbGrams: number | null
+    fatGrams: number | null
+    fiberGrams: number | null
+  }
+  evaluation: {
+    gi: number | null
+    glycemicLoad: number | null
+    satietyScore: number | null
+    fatLossGrade: string | null
+  } | null
+  quality: {
+    status: FoodDataQualityStatus
+    statusLabel: string
+    note: string
+  }
 }
 
 export interface FoodDefinition {

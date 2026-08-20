@@ -1,0 +1,9 @@
+@import "./action-buttons.wxss";
+
+.sheet-actions {
+  flex: none;
+  width: 100%;
+  padding: 12rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: #f8faf7;
+}

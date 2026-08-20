@@ -25,7 +25,7 @@
           <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
         </view>
       </scroll-view>
-      <view class="sheet-actions"><view class="sheet-action primary {{loading ? 'disabled' : ''}}" bindtap="showPreview" role="button">查看本周调整预览</view></view>
+      <view class="sheet-actions"><view class="sheet-action primary {{loading ? 'disabled' : ''}}" hover-class="app-action-pressed" bindtap="showPreview" role="button" aria-label="查看本周调整预览">查看本周调整预览</view></view>
     </block>
 
     <block wx:else>
@@ -65,7 +65,7 @@
           <view wx:if="{{previewError}}" class="form-error">{{previewError}}</view>
         </view>
       </scroll-view>
-      <view class="sheet-actions preview-actions"><view class="sheet-action primary {{(!todayAfter || loading || previewError || saving) ? 'disabled' : ''}}" bindtap="confirmAdjustment" role="button">{{saving ? '正在生成动态计划…' : '确认并生成动态计划'}}</view><text class="action-note">确认后生成新版本，教练基准计划仍会保留。</text></view>
+      <view class="sheet-actions preview-actions"><view class="sheet-action primary {{(!todayAfter || loading || previewError || saving) ? 'disabled' : ''}}" hover-class="app-action-pressed" bindtap="confirmAdjustment" role="button" aria-label="确认并生成动态计划">{{saving ? '正在生成动态计划…' : '确认并生成动态计划'}}</view><text class="action-note">确认后生成新版本，教练基准计划仍会保留。</text></view>
     </block>
   </view>
 </view>

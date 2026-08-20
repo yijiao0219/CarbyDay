@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CarbyDay｜本地常用食品数据库说明</title>
+  <style>
+    :root{--ink:#172334;--muted:#68788d;--line:#d8e8ec;--bg:#e7faf6;--card:#fff;--mint:#dff7ed;--apple:#8bcf48;--orange:#f59b45;--danger:#b64a45}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e2f8f1 0,#f8fcfb 42%,#e8f7ff 100%);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);line-height:1.7}.page{max-width:1040px;margin:auto;padding:52px 24px 88px}.hero{padding:32px;border-radius:26px;background:linear-gradient(135deg,#173d3b,#2b7b68);color:#fff;box-shadow:0 22px 54px #1c5c4b25}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:#c8ffd6}.hero h1{font-size:38px;line-height:1.12;letter-spacing:-.06em;margin:8px 0 12px}.hero p{max-width:760px;color:#e8fff5;margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat b{display:block;font-size:28px;line-height:1;color:#276f5c}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:8px}.section{margin-top:34px}.section h2{font-size:23px;letter-spacing:-.04em;margin:0 0 12px}.section>p{color:#4c5f72}.card{padding:20px 22px;margin-top:12px}.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.flow .card b{display:block;color:#276f5c}.flow code,td code{font-family:"SFMono-Regular",Consolas,monospace;font-size:12px;background:#eff7f5;border-radius:6px;padding:2px 5px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff}table{width:100%;border-collapse:collapse;font-size:13px;min-width:780px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #e9f1f0;vertical-align:top}th{background:#eff9f6;font-size:12px;color:#3a5f58}tr:last-child td{border-bottom:0}.notice{border-left:4px solid var(--apple);background:#f4fbef;padding:13px 15px;border-radius:4px 14px 14px 4px;color:#466144;margin-top:12px}.notice.warn{border-left-color:var(--orange);background:#fff8ec;color:#705127}.notice.danger{border-left-color:var(--danger);background:#fff4f2;color:#70423d}.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.check{padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}.check::before{content:"✓";font-weight:900;color:#2f9b68;margin-right:8px}.foot{color:var(--muted);font-size:12px;margin-top:36px}@media(max-width:760px){.page{padding:28px 16px 60px}.hero{padding:24px}.hero h1{font-size:30px}.stats{grid-template-columns:repeat(2,1fr)}.flow,.checks{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">CARBYDAY · LOCAL FOOD DATABASE · V1</div>
+      <h1>本地常用食品数据库</h1>
+      <p>将《Personal Health Database.xlsx》的 <strong>02_FoodDatabase</strong> 与 <strong>02A_CN_FoodCalorieDB</strong> 标准化保存到项目中，同时保留来源行、营养基准单位和数据质量状态。</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><b>29</b><span>完整保留的源记录</span></div>
+      <div class="stat"><b>24</b><span>29 条源记录对应的唯一中文名</span></div>
+      <div class="stat"><b>23</b><span>食物表展示的完整常见食品</span></div>
+      <div class="stat"><b>21</b><span>当前克重记录器可选择项</span></div>
+    </div>
+
+    <section class="section">
+      <h2>1 · 存放方式</h2>
+      <div class="flow">
+        <article class="card"><b>完整数据层</b><p><code>miniprogram/data/food-database.ts</code> 保存 29 条标准化记录。每条都能追溯到工作簿、Sheet、原行号与原 FoodID。</p></article>
+        <article class="card"><b>应用适配层</b><p><code>miniprogram/domain/preset-foods.ts</code> 只把营养完整、以 100g 为基准的记录转换为现有 <code>FoodDefinition</code>。</p></article>
+        <article class="card"><b>历史事实层</b><p>饮食记录继续保存创建时的食物营养快照。未来修改静态数据库不会改写已有记录。</p></article>
+      </div>
+      <div class="notice">静态种子库不写入 <code>wx.setStorage</code>；只有用户自建食品和实际饮食记录进入本地存储。这样能避免为每位用户重复保存相同预设数据。</div>
+    </section>
+
+    <section class="section">
+      <h2>2 · 标准字段</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>字段路径</th><th>类型</th><th>用途</th><th>源字段</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>string</td><td>项目内稳定 ID，带来源前缀，避免 F/CN 编号碰撞。</td><td>由 Sheet + FoodID 生成</td></tr>
+          <tr><td><code>source.dataset / sheet / row / sourceId</code></td><td>枚举、数字、字符串</td><td>完整来源追踪与后续重新导入比对。</td><td>Sheet 名、Excel 行号、FoodID</td></tr>
+          <tr><td><code>name.zh / name.en</code></td><td>string / null</td><td>中文主名称与可选英文名。</td><td>FoodName、FoodNameCN、FoodNameEN</td></tr>
+          <tr><td><code>classification</code></td><td>object</td><td>保留类别、食物组、主/次宏量标签与品牌或来源。</td><td>Category、FoodGroup、MacroTag、Brand/Source</td></tr>
+          <tr><td><code>serving.nutrientBasis</code></td><td>{ amount: 100, unit: g | ml }</td><td>明确营养值究竟是每 100g 还是每 100ml，防止液体误算。</td><td>DefaultUnit、Unit、Notes</td></tr>
+          <tr><td><code>serving.defaultAmount / defaultUnit</code></td><td>number + enum</td><td>保留包装或常用份量，例如 40g、50g、100ml。</td><td>DefaultWeight_g、DefaultUnit、Unit</td></tr>
+          <tr><td><code>serving.weightType</code></td><td>枚举</td><td>区分生重、熟重、可食部、包装标示和液体。</td><td>WeightType、DefaultUnit、Notes</td></tr>
+          <tr><td><code>nutrients</code></td><td>number | null</td><td>原表标示/估算的 kcal、蛋白质、碳水、脂肪和膳食纤维；空白显式为 null。</td><td>Kcal、Protein、Carb、Fat、Fiber</td></tr>
+          <tr><td><code>evaluation</code></td><td>object / null</td><td>原样保留 GI、GL、饱腹分和减脂等级，但不进入当前产品计算或建议。</td><td>GI、GL_est、SatietyScore、FatLossGrade</td></tr>
+          <tr><td><code>quality</code></td><td>object</td><td>区分包装确认、通用估算、待确认和原型参考，并保存原说明。</td><td>Status、Notes、SourceNote</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="section">
+      <h2>3 · 清洗与接入规则</h2>
+      <div class="card">
+        <ol>
+          <li><strong>空白不猜值：</strong>源表空白统一保存为 <code>null</code>。低脂牛奶 F009 的营养数据尚未确认，因此保留记录但不进入可选预设。</li>
+          <li><strong>同名不丢来源：</strong>玉米、姜柄瓜、去皮鸡腿肉、虾仁、罗氏虾跨表重复。完整数据层保留两份；应用适配层按中文名去重并优先个人库版本。</li>
+          <li><strong>克与毫升不混用：</strong>F009 低脂牛奶、F013 豆浆、CN020 橄榄油以 100ml 为基准；食物表可展示并明确标注单位，当前按克记录器仍不提供选择。后续支持毫升输入时可直接接入。</li>
+          <li><strong>热量双口径分离：</strong><code>nutrients.energyKcal</code> 保留原表值；当前饮食记录仍按既有产品规则由三大营养素 4/4/9 换算，避免悄然改变现有热量口径。</li>
+          <li><strong>派生值不重复存：</strong>蛋白质密度通过 <code>calculateProteinDensity</code> 由蛋白质和热量计算，不再为每条记录重复保存公式文本。</li>
+        </ol>
+      </div>
+      <div class="notice warn"><strong>来源边界：</strong>“包装营养表确认”表示已按工作簿记录的包装值导入；“通用估算”和“原型参考库”并不等同于权威食物成分数据库审核。正式发布前仍需确认来源许可、版本和审核口径。</div>
+      <div class="notice danger"><strong>健康边界：</strong>GI、GL、饱腹分与减脂等级目前只作为源数据留存，不驱动医疗判断、减脂处方或特殊人群建议。</div>
+    </section>
+
+    <section class="section">
+      <h2>4 · 当前验收</h2>
+      <div class="checks">
+        <div class="check">11 条个人库 + 18 条中文参考库 = 29 条，来源 ID 唯一。</div>
+        <div class="check">23 条营养完整的唯一食品进入食物表；其中 21 条以克为基准的食品接入饮食记录选择。</div>
+        <div class="check">5 个跨表同名项保留双份来源，运行时优先个人库。</div>
+        <div class="check">每 100ml 和待确认记录不会进入当前克重换算。</div>
+        <div class="check">原表热量与 4/4/9 派生热量分别保留、分别使用。</div>
+        <div class="check">类型检查与食品数据库、快照、换算回归测试已覆盖。</div>
+      </div>
+    </section>
+
+    <p class="foot">文档状态：本地食品数据库 V1 · 数据导入日期 2026-08-20 · 原始工作簿保持只读且未被修改。</p>
+  </main>
+</body>
+</html>

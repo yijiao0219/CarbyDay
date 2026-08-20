@@ -94,4 +94,8 @@ Page({
   retry() {
     void this.loadData()
   },
+
+  openDataManagement() {
+    wx.navigateTo({ url: '/pages/data-management/index' })
+  },
 })

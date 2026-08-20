@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "首次设置",
-  "navigationStyle": "custom"
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "brand-header": "/components/brand-header/index"
+  }
 }

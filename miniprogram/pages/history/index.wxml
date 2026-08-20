@@ -1,10 +1,10 @@
 <view class="history-screen">
   <view class="page-atmosphere" aria-hidden="true"></view>
   <view wx:if="{{loading}}" class="page-feedback">正在整理历史记录…</view>
-  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button></view></view>
+  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button><button class="secondary-button data-help-button" bindtap="openDataManagement">备份或恢复数据</button></view></view>
 
   <block wx:else>
-    <view class="brand-row"><image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image><text class="brand-name">碳寻</text><text class="brand-divider">｜</text><text class="brand-en">CarbyDay</text></view>
+    <brand-header></brand-header>
     <view class="page-heading"><view><text class="page-title">历史</text><text class="page-subtitle">实际完成与调整版本</text></view><view class="history-badge">最近两个月</view></view>
     <view class="section-title"><text>每日实际记录</text><text>按日期倒序</text></view>
 
@@ -33,7 +33,7 @@
         <view wx:if="{{selected.records.length}}" class="detail-records"><view wx:for="{{selected.records}}" wx:key="id" class="detail-record"><text class="detail-record-title">{{item.time}} · {{item.title}}</text><text class="detail-record-copy">{{item.detail}}</text></view></view>
         <view wx:else class="detail-empty">当天还没有饮食记录</view>
       </scroll-view>
-      <view class="detail-actions"><view class="detail-close" bindtap="closeDetail" role="button">关闭</view></view>
+      <view class="detail-actions"><view class="app-action app-action--secondary" hover-class="app-action-pressed" bindtap="closeDetail" role="button" aria-label="关闭历史详情">关闭</view></view>
     </view>
   </view>
 </view>

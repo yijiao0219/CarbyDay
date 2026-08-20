@@ -1,4 +1,6 @@
 import { calculateMacroTargets } from '../domain/macro-calculator'
+import { assertMacroSettingsInput } from '../domain/macro-input'
+import { generateBaselineWeekPlan } from '../domain/plan-generator'
 import type { CarbyDayRepository } from '../repositories/repository'
 import type { MacroRules, Profile, WeeklyPlan } from '../types/domain'
 import { getWeekId, toLocalDateKey } from '../utils/date'
@@ -21,14 +23,20 @@ export async function updatePlanSettings(
   input: PlanSettingsInput,
   referenceDate = new Date(),
 ): Promise<UpdatedPlanSettings> {
+  assertMacroSettingsInput(input)
   const [profile, rules, schedule] = await Promise.all([
     repository.getProfile(),
     repository.getMacroRules(),
     repository.getSchedule(),
   ])
   if (!profile || !rules || !schedule) throw new Error('本地设置不完整，请重新完成首次设置')
-  const plan = await repository.getWeeklyPlan(getWeekId(referenceDate))
-  if (!plan) throw new Error('本周计划尚未生成')
+  const weekId = getWeekId(referenceDate)
+  const plan = await repository.getWeeklyPlan(weekId) ?? generateBaselineWeekPlan({
+    profile,
+    macroRules: rules,
+    schedule,
+    referenceDate,
+  })
 
   const calculation = calculateMacroTargets({
     ...input,

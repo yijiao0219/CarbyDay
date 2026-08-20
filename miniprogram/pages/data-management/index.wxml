@@ -1,0 +1,49 @@
+<view class="data-screen">
+  <view class="page-atmosphere" aria-hidden="true"></view>
+
+  <view wx:if="{{loading}}" class="page-feedback">正在检查本地数据…</view>
+  <block wx:else>
+    <view class="page-heading">
+      <text class="page-title">你的数据只保存在本机</text>
+      <text class="page-copy">定期导出 JSON 备份。更换手机、清理微信缓存或卸载小程序前，请先把备份文件发送给自己。</text>
+    </view>
+
+    <view class="status-card">
+      <view class="status-head"><text>本地状态</text><text>{{hasData ? '可用' : '暂无业务数据'}}</text></view>
+      <text class="status-summary">{{dataSummary}}</text>
+      <view class="storage-line"><text>微信存储占用</text><text>{{storageSummary}}</text></view>
+      <view class="storage-track"><view style="width: {{storagePercent}}%;"></view></view>
+    </view>
+
+    <view class="section-title"><text>备份与恢复</text><text>可离线操作</text></view>
+    <view class="action-card">
+      <view class="action-row {{!hasData || busyAction ? 'disabled' : ''}}" hover-class="action-row-pressed" bindtap="exportData" role="button" aria-disabled="{{!hasData || busyAction}}" aria-label="生成 JSON 备份">
+        <view><text>生成 JSON 备份</text><small>先生成最新文件，再由你确认发送到微信聊天</small></view><b>{{busyAction === 'export' ? '处理中' : '生成'}}</b>
+      </view>
+      <view class="action-row {{busyAction ? 'disabled' : ''}}" hover-class="action-row-pressed" bindtap="importData" role="button" aria-disabled="{{busyAction ? true : false}}" aria-label="从备份文件恢复">
+        <view><text>从备份文件恢复</text><small>选择之前导出的 CarbyDay JSON 文件</small></view><b>{{busyAction === 'import' ? '处理中' : '选择'}}</b>
+      </view>
+      <view class="action-row {{!hasBackup || busyAction ? 'disabled' : ''}}" hover-class="action-row-pressed" bindtap="restoreRecent" role="button" aria-disabled="{{!hasBackup || busyAction}}" aria-label="恢复最近本机备份">
+        <view><text>恢复最近本机备份</text><small>{{backupLabel}}</small></view><b>{{busyAction === 'restore' ? '恢复中' : '恢复'}}</b>
+      </view>
+    </view>
+    <view wx:if="{{preparedBackupPath}}" class="export-ready-card">
+      <text class="export-ready-title">备份文件已生成</text>
+      <text class="export-ready-name">{{preparedBackupName}}</text>
+      <text class="export-ready-copy">点击“发送备份文件”后选择文件传输助手或自己的聊天；这是手机端保存文件最稳定的方式。</text>
+      <view class="app-action app-action--primary export-action" hover-class="app-action-pressed" bindtap="sharePreparedBackup" role="button" aria-label="发送备份文件">发送备份文件</view>
+      <view class="app-action app-action--secondary export-action" hover-class="app-action-pressed" bindtap="copyPreparedBackup" role="button" aria-label="复制 JSON 备用">复制 JSON 备用</view>
+    </view>
+    <view wx:if="{{backupError}}" class="warning-card">{{backupError}}。请优先从导出的 JSON 文件恢复。</view>
+
+    <view class="section-title danger-title"><text>重新开始</text><text>不可直接撤销</text></view>
+    <view class="danger-card">
+      <text>清空当前数据</text>
+      <small>操作需要两次确认，并在清空前自动保存最近本机备份。</small>
+      <view bindtap="clearData" hover-class="app-action-pressed" class="app-action app-action--danger danger-button {{!hasData || busyAction ? 'disabled' : ''}}" role="button" aria-disabled="{{!hasData || busyAction}}" aria-label="清空并重新设置">{{busyAction === 'clear' ? '正在清空' : '清空并重新设置'}}</view>
+    </view>
+
+    <view class="privacy-note">备份包含体重、营养参数、饮食记录和自定义食物。请像保管个人健康资料一样保管备份文件。</view>
+    <view wx:if="{{error}}" class="error-card" role="alert">{{error}}<button bindtap="loadStatus">重新检查</button></view>
+  </block>
+</view>

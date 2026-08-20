@@ -1,0 +1,92 @@
+.app-action,
+.primary-button,
+.secondary-button,
+.sheet-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  min-height: 104rpx;
+  margin-right: 0;
+  margin-left: 0;
+  padding: 0 32rpx;
+  border: 2rpx solid transparent;
+  border-radius: 28rpx;
+  box-sizing: border-box;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform 140ms ease-out, opacity 140ms ease-out;
+}
+
+.app-action::after,
+.primary-button::after,
+.secondary-button::after {
+  border: 0;
+}
+
+.app-action--primary,
+.primary-button,
+.sheet-action.primary {
+  border-color: transparent;
+  color: #ffffff;
+  background: linear-gradient(90deg, #8db600, #a8d240);
+  box-shadow: 0 14rpx 34rpx rgba(129, 174, 0, 0.16);
+}
+
+.app-action--secondary,
+.secondary-button,
+.sheet-action.secondary {
+  border-color: #dce5dc;
+  color: #20251f;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: none;
+}
+
+.app-action--danger,
+.sheet-action.danger {
+  border-color: #e8c7c3;
+  color: #b64a45;
+  background: #fff9f8;
+  box-shadow: none;
+}
+
+.app-action--ghost,
+.sheet-action.cancel {
+  border-color: transparent;
+  color: #667064;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-action + .app-action,
+.sheet-action + .sheet-action {
+  margin-top: 20rpx;
+}
+
+.app-action[disabled],
+.app-action.disabled,
+.primary-button[disabled],
+.primary-button.disabled,
+.secondary-button[disabled],
+.secondary-button.disabled,
+.sheet-action.disabled {
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+.app-action-pressed {
+  opacity: 0.86;
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-action,
+  .primary-button,
+  .secondary-button,
+  .sheet-action {
+    transition: none;
+  }
+}

@@ -3,6 +3,7 @@ import {
   DEFAULT_FAT_SHARES,
   calculateMacroTargets,
 } from '../domain/macro-calculator'
+import { assertMacroSettingsInput } from '../domain/macro-input'
 import { generateBaselineWeekPlan } from '../domain/plan-generator'
 import type { CarbyDayRepository } from '../repositories/repository'
 import type { DayType, InitialSetupBundle, MacroRules, Profile, WeekSchedule } from '../types/domain'
@@ -23,6 +24,7 @@ export async function completeInitialSetup(
   input: InitialSetupInput,
   referenceDate = new Date(),
 ): Promise<InitialSetupBundle> {
+  assertMacroSettingsInput(input)
   calculateMacroTargets(input)
   const timestamp = referenceDate.getTime()
   const entityMeta = (prefix: string) => ({

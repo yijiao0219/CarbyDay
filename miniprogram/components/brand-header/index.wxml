@@ -1,0 +1,8 @@
+<view class="brand-header" style="{{containerStyle}}" aria-label="碳寻 CarbyDay">
+  <view class="brand-row" style="{{rowStyle}}">
+    <image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image>
+    <text class="brand-name">碳寻</text>
+    <text class="brand-divider">｜</text>
+    <text class="brand-en">CarbyDay</text>
+  </view>
+</view>

@@ -86,16 +86,33 @@ test('首次设置后可从仓储重新读取今日目标', async () => {
   assert.equal(state.plan.source, 'baseline')
   assert.equal(state.today.dayType, 'low')
   assert.deepEqual(state.today.targets, {
-    carbGrams: 62,
+    carbGrams: 83,
     proteinGrams: 71,
-    fatGrams: 83,
-    calories: 1279,
+    fatGrams: 52,
+    calories: 1084,
   })
 })
 
 test('未完成首次设置时今日状态为空', async () => {
   const state = await loadTodayState(new MemoryRepository(), new Date(2026, 7, 19))
   assert.equal(state, null)
+})
+
+test('首次设置拒绝越界参数且不产生半完成数据', async () => {
+  const repository = new MemoryRepository()
+  await assert.rejects(
+    completeInitialSetup(repository, {
+      weightKg: 300,
+      carbGramsPerKg: 2,
+      proteinGramsPerKg: 1.2,
+      fatGramsPerKg: 0.8,
+      schedule: RECOMMENDED_SCHEDULE,
+    }, new Date(2026, 7, 19, 9)),
+    /30–250/,
+  )
+  assert.equal(repository.meta, null)
+  assert.equal(repository.profile, null)
+  assert.equal(repository.plans.size, 0)
 })
 
 test('新增实际记录后今日状态从事实记录派生进度', async () => {
@@ -118,7 +135,7 @@ test('新增实际记录后今日状态从事实记录派生进度', async () =>
   assert.ok(after)
   assert.equal(after.summary.activeRecords.length, 1)
   assert.equal(after.summary.progress.carb.consumed, 20)
-  assert.equal(after.summary.progress.carb.remaining, 42)
+  assert.equal(after.summary.progress.carb.remaining, 63)
   assert.equal(after.summary.totals.calories, 165)
 })
 

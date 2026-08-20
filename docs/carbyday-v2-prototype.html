@@ -75,7 +75,7 @@
       <section class="screen" id="mine">
         <div class="top"><div><h2>我的</h2><p>个人默认参数与食物库</p></div></div>
         <div class="section-title"><b>计划参数</b><span>教练默认</span></div>
-        <div class="card"><div class="setting"><span>体重</span><b>59 kg</b></div><div class="setting"><span>蛋白质</span><b>1.2 g/kg</b><small>每日固定目标 71g</small></div><div class="setting"><span>周碳水预算</span><b>2.0 g/kg</b><small>高 / 中 / 低按 50% / 35% / 15% 分配</small></div><div class="setting"><span>周脂肪预算</span><b>0.8 g/kg</b></div></div><button class="primary" id="adjustParams">调整默认宏量参数</button>
+        <div class="card"><div class="setting"><span>体重</span><b>59 kg</b></div><div class="setting"><span>蛋白质</span><b>1.2 g/kg</b><small>每日固定目标 71g</small></div><div class="setting"><span>周碳水预算</span><b>2.0 g/kg</b><small>负荷权重：高 1.3 / 中 1 / 低 0.7</small></div><div class="setting"><span>周脂肪预算</span><b>0.8 g/kg</b><small>温和反向：高 0.9 / 中 1 / 低 1.1</small></div></div><button class="primary" id="adjustParams">调整默认宏量参数</button>
         <div class="section-title"><b>我的食物</b><span>2 种</span></div><div class="card"><div class="entry"><div><b>自制燕麦杯</b><small>每 100g · 180 kcal</small></div><button class="chip">编辑</button></div><div class="entry"><div><b>高蛋白酸奶</b><small>每 100g · 86 kcal</small></div><button class="chip">编辑</button></div></div>
       </section>
 
@@ -91,7 +91,7 @@
         <div class="top"><div><h2>安排这一周</h2><p>首次设置 · 2 / 3</p></div></div>
         <p style="margin:0 3px 14px;font-size:12px;color:#718094;line-height:1.6">默认计划依据训练与恢复节奏安排；点击某天可在高、中、低碳之间切换。</p>
         <div class="week" id="setupWeek"></div>
-        <div class="version"><b>一周分配</b><span>可随时改</span><small>高碳 2 天 · 中碳 2 天 · 低碳 3 天。蛋白质目标不随碳日变化。</small></div>
+        <div class="version"><b>一周分配</b><span>可随时改</span><small>高碳 2 天 · 中碳 3 天 · 低碳 2 天。蛋白质目标不随碳日变化。</small></div>
         <button class="primary" data-go="setup3">查看计划预览</button><button class="secondary" data-go="setup1">上一步</button>
       </section>
 
@@ -99,7 +99,7 @@
         <div class="top"><div><h2>确认你的计划</h2><p>首次设置 · 3 / 3</p></div></div>
         <div class="hero"><span class="eyebrow">一周营养预算</span><h3>碳水 826g · 脂肪 330g</h3><p>蛋白质每日固定 71g；每日热量由三大营养素换算。</p></div>
         <div class="section-title"><b>三种目标预览</b><span>g / 天</span></div>
-        <div class="card"><div class="entry"><div><b>高碳日 · 1,337 kcal</b><small>碳水 207g · 蛋白质 71g · 脂肪 25g</small></div><span class="tag" style="background:#f05a3f">高碳</span></div><div class="entry"><div><b>中碳日 · 1,019 kcal</b><small>碳水 96g · 蛋白质 71g · 脂肪 39g</small></div><span class="tag" style="background:#ff9a24">中碳</span></div><div class="entry"><div><b>低碳日 · 1,279 kcal</b><small>碳水 62g · 蛋白质 71g · 脂肪 83g</small></div><span class="tag">低碳</span></div></div>
+        <div class="card"><div class="entry"><div><b>高碳日 · 1,274 kcal</b><small>碳水 153g · 蛋白质 71g · 脂肪 42g</small></div><span class="tag" style="background:#f05a3f">高碳</span></div><div class="entry"><div><b>中碳日 · 1,179 kcal</b><small>碳水 118g · 蛋白质 71g · 脂肪 47g</small></div><span class="tag" style="background:#ff9a24">中碳</span></div><div class="entry"><div><b>低碳日 · 1,084 kcal</b><small>碳水 83g · 蛋白质 71g · 脂肪 52g</small></div><span class="tag">低碳</span></div></div>
         <button class="primary" id="finishSetup">生成我的计划</button><button class="secondary" data-go="setup2">上一步</button>
       </section>
 
@@ -113,7 +113,7 @@
   <script>
     const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
     const base=[['一','mid','上肢'],['二','hi','下肢'],['三','low','休息'],['四','hi','全身'],['五','low','休息'],['六','mid','有氧'],['日','mid','恢复']];
-    const labels={hi:'高碳',mid:'中碳',low:'低碳'},macros={hi:[206,25],mid:[96,39],low:[62,83]};
+    const labels={hi:'高碳',mid:'中碳',low:'低碳'},macros={hi:[153,42],mid:[118,47],low:[83,52]};
     let selectedReason='',selectedType='low',selectedStrategy='redistribute',applied=false,tab='base';
     const historyData={
       today:{date:'今天 · 高碳日',status:'进行中',summary:'已记录 2 条 · 619 kcal',macro:'碳水 126.7 / 206g · 蛋白质 41.2 / 71g · 脂肪 11.4 / 25g',items:[['12:40','杂粮米饭 200g','碳水 88g · 蛋白质 7.2g · 脂肪 2.4g · 424 kcal'],['08:15','燕麦 50g','碳水 38.7g · 蛋白质 5g · 脂肪 0.1g · 195 kcal']]},

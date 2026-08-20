@@ -1,6 +1,7 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
-    "app-nav": "/components/app-nav/index"
+    "app-nav": "/components/app-nav/index",
+    "brand-header": "/components/brand-header/index"
   }
 }

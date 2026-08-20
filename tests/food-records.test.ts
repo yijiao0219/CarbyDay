@@ -38,7 +38,8 @@ test('手动记录保留一位小数并自动换算热量与本地时间', () =>
 })
 
 test('食物记录按每 100g 快照换算实际克数', () => {
-  const rice = PRESET_FOODS[0]
+  const rice = PRESET_FOODS.find((food) => food.name === '米饭')
+  assert.ok(rice)
   assert.deepEqual(calculateFoodPortion(rice, 150), {
     carbGrams: 38.9,
     proteinGrams: 3.9,

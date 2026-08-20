@@ -10,8 +10,9 @@
   const typeLabels={hi:'高碳',mid:'中碳',low:'低碳'};
   const typeCopy={hi:'优先补足碳水，保持蛋白质目标',mid:'平衡碳水与脂肪，维持日常活动',low:'保持稳定记录，按恢复节奏执行'};
   const baseSchedule=[['一','mid','上肢'],['二','hi','下肢'],['三','low','休息'],['四','hi','全身'],['五','low','休息'],['六','mid','有氧'],['日','mid','恢复']];
-  const carbShares={hi:.5,mid:.35,low:.15};
-  const fatShares={hi:.15,mid:.35,low:.5};
+  const carbWeights={hi:1.3,mid:1,low:.7};
+  const fatWeights={hi:.9,mid:1,low:1.1};
+  const maxCalorieDeviation=.2;
   const defaultMacroState={weight:59,carb:2,protein:1.2,fat:.8};
   const presetFoods=[
     {id:'rice',name:'杂粮米饭',carb:44,protein:3.6,fat:1.2,kcal:212,custom:false},
@@ -68,12 +69,19 @@
     if(Object.values(counts).some(count=>count===0))return null;
     const weekly={carb:settings.weight*settings.carb*7,protein:settings.weight*settings.protein*7,fat:settings.weight*settings.fat*7};
     const protein=Math.round(settings.weight*settings.protein);
-    const result={counts,weekly:{carb:Math.round(weekly.carb),protein:Math.round(weekly.protein),fat:Math.round(weekly.fat)}};
-    ['hi','mid','low'].forEach(type=>{
-      const carb=Math.round(weekly.carb*carbShares[type]/counts[type]);
-      const fat=Math.round(weekly.fat*fatShares[type]/counts[type]);
-      result[type]={carb,protein,fat,kcal:carb*4+protein*4+fat*9};
-    });
+    const build=intensity=>{
+      const activeCarb={},activeFat={};
+      ['hi','mid','low'].forEach(type=>{activeCarb[type]=1+(carbWeights[type]-1)*intensity;activeFat[type]=1+(fatWeights[type]-1)*intensity});
+      const carbTotal=['hi','mid','low'].reduce((total,type)=>total+activeCarb[type]*counts[type],0);
+      const fatTotal=['hi','mid','low'].reduce((total,type)=>total+activeFat[type]*counts[type],0);
+      const value={counts,weekly:{carb:Math.round(weekly.carb),protein:Math.round(weekly.protein),fat:Math.round(weekly.fat)}};
+      ['hi','mid','low'].forEach(type=>{const carb=Math.round(weekly.carb*activeCarb[type]/carbTotal),fat=Math.round(weekly.fat*activeFat[type]/fatTotal);value[type]={carb,protein,fat,kcal:carb*4+protein*4+fat*9}});
+      return value;
+    };
+    const deviation=value=>{const average=['hi','mid','low'].reduce((sum,type)=>sum+value[type].kcal*counts[type],0)/7;return Math.max(...['hi','mid','low'].map(type=>Math.abs(value[type].kcal-average)/average))};
+    let intensity=1,result=build(intensity);
+    if(deviation(result)>maxCalorieDeviation){let safe=0,unsafe=1;result=build(safe);for(let index=0;index<24;index++){const candidate=(safe+unsafe)/2,value=build(candidate);if(deviation(value)<=maxCalorieDeviation){safe=candidate;result=value}else unsafe=candidate}intensity=safe}
+    result.guardrail={adjusted:intensity<.999,intensity:Math.round(intensity*1000)/1000};
     return result;
   }
   function refreshGoals(){
@@ -329,10 +337,10 @@
   function renderSetup3(){
     const calc=setupCalculation();
     if(!calc)return;
-    q('#setup3').innerHTML=`<div class="top"><div><h2>确认你的计划</h2><p>首次设置 · 3 / 3</p></div></div><div class="hero"><span class="eyebrow">本周营养预算</span><h3>碳水 ${calc.weekly.carb}g · 脂肪 ${calc.weekly.fat}g</h3><p>每日蛋白质固定 ${calc.hi.protein}g；碳水按 50%／35%／15% 分配，脂肪反向分配。</p></div><div class="section-title"><b>三种目标预览</b><span>自动计算</span></div><div class="card">${['hi','mid','low'].map(type=>`<div class="entry"><div><b>${typeLabels[type]}日 · ${calc[type].kcal} kcal</b><small>碳水 ${calc[type].carb}g · 蛋白质 ${calc[type].protein}g · 脂肪 ${calc[type].fat}g</small></div><span class="tag ${type==='low'?'lowtag':type}">${typeLabels[type]}</span></div>`).join('')}</div><button class="primary" id="p0FinishSetup">生成我的计划</button><button class="secondary" id="p0PreviewBack">上一步</button>`;
+    q('#setup3').innerHTML=`<div class="top"><div><h2>确认你的计划</h2><p>首次设置 · 3 / 3</p></div></div><div class="hero"><span class="eyebrow">本周营养预算</span><h3>碳水 ${calc.weekly.carb}g · 脂肪 ${calc.weekly.fat}g</h3><p>每日蛋白质固定 ${calc.hi.protein}g；碳水负荷权重为 1.3／1／0.7，脂肪温和反向为 0.9／1／1.1。${calc.guardrail.adjusted?`热量保护已将循环强度收窄至 ${Math.round(calc.guardrail.intensity*100)}%。`:'三类日热量保持在日均值上下 20% 内。'}</p></div><div class="section-title"><b>三种目标预览</b><span>自动计算</span></div><div class="card">${['hi','mid','low'].map(type=>`<div class="entry"><div><b>${typeLabels[type]}日 · ${calc[type].kcal} kcal</b><small>碳水 ${calc[type].carb}g · 蛋白质 ${calc[type].protein}g · 脂肪 ${calc[type].fat}g</small></div><span class="tag ${type==='low'?'lowtag':type}">${typeLabels[type]}</span></div>`).join('')}</div><button class="primary" id="p0FinishSetup">生成我的计划</button><button class="secondary" id="p0PreviewBack">上一步</button>`;
   }
   function renderMine(){
-    q('#mine').innerHTML=`<div class="top"><div><h2>我的</h2><p>个人默认参数与食物库</p></div></div><div class="section-title"><b>营养基准</b><span>个人当前值</span></div><div class="card"><div class="setting"><span>体重</span><b>${format(personalState.weight)} kg</b></div><div class="setting"><span>碳水基准</span><b>${format(personalState.carb)} g/kg</b><small>周总量 ${goals.weekly.carb}g；高／中／低按 50%／35%／15% 分配</small></div><div class="setting"><span>蛋白质基准</span><b>${format(personalState.protein)} g/kg</b><small>每日固定目标 ${goals.hi.protein}g</small></div><div class="setting"><span>脂肪基准</span><b>${format(personalState.fat)} g/kg</b><small>周总量 ${goals.weekly.fat}g；高／中／低按 15%／35%／50% 分配</small></div></div><button class="primary" id="p0AdjustParams">调整营养基准</button><div class="section-title"><b>首次设置</b><span>3 步完成</span></div><div class="card"><div class="setting"><span>重新查看完整引导</span><small>依次设置营养基准、安排一周并预览三种碳日目标；完成前不会修改当前计划。</small></div></div><button class="secondary" id="p0OpenSetup">查看首次设置流程</button><div class="section-title"><b>我的食物</b><div class="section-actions"><span>${customFoods.length} 种</span><button class="chip" id="p0AddFood">新增</button></div></div><div class="card food-library">${customFoods.length?customFoods.map(food=>`<div class="entry"><div><b>${escapeHtml(food.name)}</b><small>每 100g · 碳水 ${format(food.carb)}g · 蛋白质 ${format(food.protein)}g · 脂肪 ${format(food.fat)}g · ${food.kcal} kcal</small></div><button class="chip" data-p0-edit-food="${food.id}">编辑</button></div>`).join(''):'<div class="empty-state"><b>还没有自定义食物</b><p>新增后可在“按食材记录”中选择。</p></div>'}</div><div class="section-title"><b>原型状态检查</b><span>P0</span></div><div class="prototype-state"><button id="p0ShowLoading">加载与失败</button><button id="p0ToggleOffline">${offline?'恢复网络':'模拟离线'}</button></div>`;
+    q('#mine').innerHTML=`<div class="top"><div><h2>我的</h2><p>个人默认参数与食物库</p></div></div><div class="section-title"><b>营养基准</b><span>个人当前值</span></div><div class="card"><div class="setting"><span>体重</span><b>${format(personalState.weight)} kg</b></div><div class="setting"><span>碳水基准</span><b>${format(personalState.carb)} g/kg</b><small>周总量 ${goals.weekly.carb}g；负荷权重 1.3／1／0.7</small></div><div class="setting"><span>蛋白质基准</span><b>${format(personalState.protein)} g/kg</b><small>每日固定目标 ${goals.hi.protein}g</small></div><div class="setting"><span>脂肪基准</span><b>${format(personalState.fat)} g/kg</b><small>周总量 ${goals.weekly.fat}g；温和反向 0.9／1／1.1</small></div></div><button class="primary" id="p0AdjustParams">调整营养基准</button><div class="section-title"><b>首次设置</b><span>3 步完成</span></div><div class="card"><div class="setting"><span>重新查看完整引导</span><small>依次设置营养基准、安排一周并预览三种碳日目标；完成前不会修改当前计划。</small></div></div><button class="secondary" id="p0OpenSetup">查看首次设置流程</button><div class="section-title"><b>我的食物</b><div class="section-actions"><span>${customFoods.length} 种</span><button class="chip" id="p0AddFood">新增</button></div></div><div class="card food-library">${customFoods.length?customFoods.map(food=>`<div class="entry"><div><b>${escapeHtml(food.name)}</b><small>每 100g · 碳水 ${format(food.carb)}g · 蛋白质 ${format(food.protein)}g · 脂肪 ${format(food.fat)}g · ${food.kcal} kcal</small></div><button class="chip" data-p0-edit-food="${food.id}">编辑</button></div>`).join(''):'<div class="empty-state"><b>还没有自定义食物</b><p>新增后可在“按食材记录”中选择。</p></div>'}</div><div class="section-title"><b>原型状态检查</b><span>P0</span></div><div class="prototype-state"><button id="p0ShowLoading">加载与失败</button><button id="p0ToggleOffline">${offline?'恢复网络':'模拟离线'}</button></div>`;
     q('#p0ToggleOffline').onclick=event=>{event.stopPropagation();offline=!offline;q('#networkBanner').classList.toggle('show',offline);renderMine();toast(offline?'已进入离线演示':'网络已恢复')};
     q('#p0ShowLoading').onclick=event=>{event.stopPropagation();showLoadingState()};
   }
