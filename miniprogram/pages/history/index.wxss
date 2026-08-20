@@ -1,0 +1,135 @@
+.history-screen{position:relative;min-height:100vh;padding:calc(env(safe-area-inset-top) + 72rpx) 32rpx calc(174rpx + env(safe-area-inset-bottom));overflow:hidden;background:#f8faf7}.page-atmosphere{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 95% 1%,rgba(168,210,64,.14),transparent 27%),radial-gradient(circle at 3% 71%,rgba(201,238,233,.4),transparent 35%)}.brand-row,.page-heading,.section-title,.history-card,.empty-card,.snapshot-note{position:relative;z-index:1}.brand-row{display:flex;align-items:center;min-height:56rpx;letter-spacing:-1rpx}.brand-logo{width:60rpx;height:60rpx;margin-right:16rpx}.brand-name{font-size:40rpx;font-weight:700}.brand-divider{margin:0 8rpx;color:#667064;font-size:24rpx}.brand-en{color:#667064;font-size:20rpx;font-weight:500;letter-spacing:2rpx}.page-heading{display:flex;align-items:flex-start;justify-content:space-between;margin:54rpx 6rpx 28rpx}.page-title,.page-subtitle{display:block}.page-title{font-size:44rpx;font-weight:700;line-height:1;letter-spacing:-3rpx}.page-subtitle{margin-top:15rpx;color:#667064;font-size:23rpx}.history-badge{padding:13rpx 18rpx;border:2rpx solid #fff;border-radius:99rpx;color:#667064;background:rgba(255,255,255,.8);font-size:20rpx;font-weight:600}.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:42rpx 6rpx 18rpx;font-size:28rpx;font-weight:700}.section-title>text:last-child{color:#667064;font-size:21rpx;font-weight:500}
+.history-card{overflow:hidden;padding:0 26rpx;border:2rpx solid rgba(255,255,255,.95);border-radius:36rpx;background:rgba(255,255,255,.9);box-shadow:0 16rpx 48rpx rgba(41,70,55,.06)}.history-entry{display:flex;align-items:center;min-height:142rpx;padding:24rpx 0;border-bottom:2rpx solid #dce5dc}.history-entry:last-child{border-bottom:0}.status-pill{display:flex;flex:none;align-items:center;justify-content:center;min-width:86rpx;min-height:50rpx;padding:0 13rpx;border-radius:16rpx;font-size:18rpx;font-weight:700}.status-pill.ongoing{color:#fff;background:#8db600}.status-pill.adjusted{color:#fff;background:#6f8e43}.status-pill.plain{color:#667064;background:#eef3ec}.history-main{flex:1;min-width:0;margin-left:20rpx}.history-title,.history-copy{display:block}.history-title{font-size:26rpx;font-weight:700}.history-copy{margin-top:10rpx;overflow:hidden;color:#667064;font-size:20rpx;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}.entry-arrow{flex:none;margin-left:10rpx;color:#8a948b;font-size:40rpx}.empty-card{padding:48rpx 34rpx;border:2rpx solid rgba(255,255,255,.95);border-radius:36rpx;background:rgba(255,255,255,.9);box-shadow:0 16rpx 48rpx rgba(41,70,55,.06)}.empty-orbit{width:68rpx;height:68rpx;margin-bottom:24rpx;border:13rpx solid #c9eee9;border-top-color:#a8d240;border-radius:50%}.empty-title,.empty-copy{display:block}.empty-title{font-size:28rpx;font-weight:700}.empty-copy{margin-top:13rpx;color:#667064;font-size:22rpx;line-height:1.6}.snapshot-note{display:flex;margin-top:28rpx;padding:24rpx;border-radius:28rpx;color:#667064;background:#edf6f1;font-size:21rpx;line-height:1.55}.snapshot-label{flex:none;margin-right:18rpx;color:#6f8e43;font-weight:700}
+.detail-layer{position:fixed;inset:0;z-index:60}.detail-mask{position:absolute;inset:0;background:rgba(29,36,31,.42);-webkit-backdrop-filter:blur(8rpx);backdrop-filter:blur(8rpx);animation:mask-in 180ms ease-out both}.detail-panel{position:absolute;right:0;bottom:0;left:0;display:flex;height:72%;max-height:1160rpx;flex-direction:column;overflow:hidden;border-radius:50rpx 50rpx 0 0;background:#f8faf7;box-shadow:0 -18rpx 70rpx rgba(20,27,22,.16);animation:sheet-in 230ms ease-out both}.sheet-handle{flex:none;width:68rpx;height:8rpx;margin:22rpx auto 18rpx;border-radius:99rpx;background:#cbd8ce}.detail-header{display:flex;flex:none;align-items:flex-start;justify-content:space-between;padding:0 32rpx 24rpx}.detail-eyebrow,.detail-title,.detail-copy{display:block}.detail-eyebrow{color:#6f8e43;font-size:20rpx;font-weight:700;letter-spacing:3rpx}.detail-title{margin-top:8rpx;font-size:36rpx;font-weight:700;line-height:1.2}.detail-copy{margin-top:9rpx;color:#667064;font-size:22rpx}.close-hit{display:flex;align-items:center;justify-content:center;min-width:118rpx;min-height:72rpx;margin-left:18rpx;border-radius:24rpx;color:#6f8e43;background:#edf5df;font-size:22rpx;font-weight:700}.detail-scroll{flex:1;height:0;padding:0 32rpx}.target-snapshot{padding:26rpx;border:2rpx solid rgba(255,255,255,.9);border-radius:32rpx;background:linear-gradient(135deg,#fff,#e5f7f3)}.snapshot-head{display:flex;align-items:center;justify-content:space-between;font-size:25rpx;font-weight:700}.snapshot-head>text:last-child{color:#667064;font-size:19rpx;font-weight:600}.target-grid{display:flex;margin-top:26rpx;padding-top:22rpx;border-top:2rpx solid rgba(220,229,220,.8)}.target-grid view{flex:1}.target-grid b,.target-grid small{display:block}.target-grid b{font-size:23rpx}.target-grid small{margin-top:8rpx;color:#667064;font-size:19rpx}.detail-section-title{display:flex;align-items:baseline;justify-content:space-between;margin:34rpx 6rpx 16rpx;font-size:27rpx;font-weight:700}.detail-section-title>text:last-child{color:#667064;font-size:20rpx;font-weight:500}.detail-records{overflow:hidden;padding:0 26rpx;border:2rpx solid #fff;border-radius:32rpx;background:#fff}.detail-record{padding:25rpx 0;border-bottom:2rpx solid #dce5dc}.detail-record:last-child{border-bottom:0}.detail-record-title,.detail-record-copy{display:block}.detail-record-title{font-size:25rpx;font-weight:700}.detail-record-copy{margin-top:10rpx;color:#667064;font-size:20rpx;line-height:1.45}.detail-empty{padding:42rpx;border-radius:28rpx;color:#667064;background:#fff;text-align:center;font-size:22rpx}.detail-actions{flex:none;padding:14rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));background:#f8faf7}.detail-close{display:flex;align-items:center;justify-content:center;min-height:104rpx;border-radius:28rpx;color:#fff;background:linear-gradient(90deg,#8db600,#a8d240);font-size:28rpx;font-weight:700}@keyframes mask-in{from{opacity:0}to{opacity:1}}@keyframes sheet-in{from{transform:translateY(100%)}to{transform:translateY(0)}}.error-state .secondary-button{margin-top:28rpx}@media(prefers-reduced-motion:reduce){.detail-mask,.detail-panel{animation:none}}
+
+/* 历史详情严格按原型使用紧凑半浮层；仅在记录较多时扩展高度。 */
+.detail-panel {
+  height: 72%;
+  max-height: 1160rpx;
+  border-radius: 46rpx 46rpx 0 0;
+  background: #f8faf7;
+}
+
+.sheet-handle {
+  width: 64rpx;
+  height: 8rpx;
+  margin: 24rpx auto 20rpx;
+}
+
+.detail-header {
+  display: block;
+  padding: 0 38rpx 24rpx;
+}
+
+.detail-title {
+  margin-top: 0;
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1rpx;
+}
+
+.detail-copy {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  line-height: 1.45;
+}
+
+.detail-scroll {
+  flex: 1;
+  width: 100%;
+  height: 0;
+  padding: 0 38rpx;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.adjustment-reason {
+  width: 100%;
+  margin-bottom: 16rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 22rpx;
+  color: #566553;
+  background: #edf5dc;
+  font-size: 20rpx;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.target-snapshot {
+  width: 100%;
+  max-width: 100%;
+  padding: 24rpx 26rpx;
+  border: 0;
+  border-radius: 28rpx;
+  background: #eef8f5;
+  box-sizing: border-box;
+}
+
+.snapshot-title,
+.target-summary {
+  display: block;
+}
+
+.snapshot-title {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.target-summary {
+  margin-top: 14rpx;
+  color: #667064;
+  font-size: 20rpx;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.detail-section-title {
+  width: 100%;
+  max-width: 100%;
+  margin: 28rpx 0 16rpx;
+  font-size: 27rpx;
+  box-sizing: border-box;
+}
+
+.detail-section-title > text:last-child {
+  font-size: 20rpx;
+}
+
+.detail-records {
+  width: 100%;
+  max-width: 100%;
+  padding: 0 26rpx;
+  border: 0;
+  border-radius: 32rpx;
+  box-shadow: 0 12rpx 34rpx rgba(41, 70, 55, 0.04);
+  box-sizing: border-box;
+}
+
+.detail-record {
+  padding: 25rpx 0;
+}
+
+.detail-record-title {
+  font-size: 25rpx;
+}
+
+.detail-record-copy {
+  margin-top: 10rpx;
+  font-size: 20rpx;
+}
+
+.detail-actions {
+  padding: 18rpx 38rpx calc(18rpx + env(safe-area-inset-bottom));
+  background: #f8faf7;
+}
+
+.detail-close {
+  min-height: 96rpx;
+  border: 2rpx solid #dce5dc;
+  border-radius: 28rpx;
+  color: #20251f;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: none;
+  font-size: 27rpx;
+}

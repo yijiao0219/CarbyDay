@@ -8,6 +8,7 @@ import type { CarbyDayRepository } from '../repositories/repository'
 import type { DayType, InitialSetupBundle, MacroRules, Profile, WeekSchedule } from '../types/domain'
 import { SCHEMA_VERSION } from '../types/domain'
 import { createId } from '../utils/id'
+import { toLocalDateKey } from '../utils/date'
 
 export interface InitialSetupInput {
   weightKg: number
@@ -37,6 +38,7 @@ export async function completeInitialSetup(
   }
   const macroRules: MacroRules = {
     ...entityMeta('rules'),
+    effectiveFrom: toLocalDateKey(referenceDate),
     carbGramsPerKg: input.carbGramsPerKg,
     proteinGramsPerKg: input.proteinGramsPerKg,
     fatGramsPerKg: input.fatGramsPerKg,

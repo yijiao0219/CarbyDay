@@ -29,14 +29,14 @@ interface RecordTapEvent {
   currentTarget: { dataset: { id: string } }
 }
 
-interface DeferredNavEvent {
-  currentTarget: { dataset: { label: string } }
-}
-
 interface RecordSheetInstance {
   openNew(mode: 'manual' | 'food'): void
   openEdit(record: FoodRecord): void
   closeNow(): void
+}
+
+interface AdjustPlanSheetInstance {
+  open(): void
 }
 
 interface SheetDeleteEvent {
@@ -176,11 +176,8 @@ Page({
   },
 
   onAdjustToday() {
-    wx.showToast({ title: '调整类型将在后续开发中开放', icon: 'none' })
-  },
-
-  onDeferredNav(event: DeferredNavEvent) {
-    wx.showToast({ title: `${event.currentTarget.dataset.label}将在后续开发中开放`, icon: 'none' })
+    const sheet = this.selectComponent('#adjustPlanSheet') as unknown as AdjustPlanSheetInstance
+    sheet.open()
   },
 
   onManageRecord(event: RecordTapEvent) {
@@ -260,6 +257,14 @@ Page({
 
   onRecordSaved() {
     void this.loadToday()
+  },
+
+  async onPlanAdjusted() {
+    await this.loadToday()
+    wx.showToast({ title: '动态计划已生成', icon: 'success' })
+    setTimeout(() => {
+      wx.navigateTo({ url: '/pages/plan/index?version=dynamic' })
+    }, 450)
   },
 
   async onSheetDelete(event: SheetDeleteEvent) {

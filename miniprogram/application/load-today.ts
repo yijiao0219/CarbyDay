@@ -30,11 +30,12 @@ export async function loadTodayState(
   }
 
   const weekId = getWeekId(referenceDate)
-  let plan = await repository.getWeeklyPlan(weekId)
-  if (!plan) {
-    plan = generateBaselineWeekPlan({ profile, macroRules, schedule, referenceDate })
-    await repository.saveWeeklyPlan(plan)
+  let baselinePlan = await repository.getWeeklyPlan(weekId)
+  if (!baselinePlan) {
+    baselinePlan = generateBaselineWeekPlan({ profile, macroRules, schedule, referenceDate })
+    await repository.saveWeeklyPlan(baselinePlan)
   }
+  const plan = await repository.getDynamicPlan(weekId) ?? baselinePlan
 
   const dateKey = toLocalDateKey(referenceDate)
   const today = plan.days.find((day) => day.date === dateKey)

@@ -7,5 +7,6 @@ export const STORAGE_KEYS = {
   settings: 'carbyday.settings',
   backupLatest: 'carbyday.backup.latest',
   plan: (weekId: string) => `carbyday.plan.${weekId}`,
+  dynamicPlan: (weekId: string) => `carbyday.plan.dynamic.${weekId}`,
   records: (yearMonth: string) => `carbyday.records.${yearMonth}`,
 } as const

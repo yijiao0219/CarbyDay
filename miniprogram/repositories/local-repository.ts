@@ -1,6 +1,8 @@
 import type { CarbyDayRepository } from './repository'
 import type {
   AppMeta,
+  CustomFood,
+  CustomFoodsCollection,
   FoodRecord,
   InitialSetupBundle,
   MacroRules,
@@ -108,6 +110,34 @@ export class WxLocalRepository implements CarbyDayRepository {
     await writeStorage(STORAGE_KEYS.plan(plan.weekId), plan)
   }
 
+  async getDynamicPlan(weekId: string): Promise<WeeklyPlan | null> {
+    const key = STORAGE_KEYS.dynamicPlan(weekId)
+    const value = await readStorage<WeeklyPlan>(key)
+    return value ? assertSupportedSchema(value, key) : null
+  }
+
+  async saveDynamicPlan(plan: WeeklyPlan): Promise<void> {
+    if (plan.source !== 'dynamic') throw new Error('只能写入动态计划版本')
+    await writeStorage(STORAGE_KEYS.dynamicPlan(plan.weekId), plan)
+  }
+
+  async savePlanSettings(profile: Profile, rules: MacroRules, plan: WeeklyPlan): Promise<void> {
+    const writes = [
+      { key: STORAGE_KEYS.profile, value: profile },
+      { key: STORAGE_KEYS.macroRules, value: rules },
+      { key: STORAGE_KEYS.plan(plan.weekId), value: plan },
+    ]
+    const dynamicKey = STORAGE_KEYS.dynamicPlan(plan.weekId)
+    const snapshots = await Promise.all([...writes.map(({ key }) => key), dynamicKey].map(snapshotStorage))
+    try {
+      for (const write of writes) await writeStorage(write.key, write.value)
+      await removeStorage(dynamicKey)
+    } catch (error) {
+      await Promise.allSettled(snapshots.map(restoreSnapshot))
+      throw error
+    }
+  }
+
   async getFoodRecordsByMonth(yearMonth: string): Promise<FoodRecord[]> {
     const key = STORAGE_KEYS.records(yearMonth)
     const value = await readStorage<RecordsMonth>(key)
@@ -139,6 +169,27 @@ export class WxLocalRepository implements CarbyDayRepository {
     await writeStorage(STORAGE_KEYS.records(yearMonth), aggregate)
   }
 
+  async getCustomFoods(includeDeleted = false): Promise<CustomFood[]> {
+    const value = await readStorage<CustomFoodsCollection>(STORAGE_KEYS.foods)
+    if (!value) return []
+    const aggregate = assertSupportedSchema(value, STORAGE_KEYS.foods)
+    if (!Array.isArray(aggregate.foods)) throw new Error('自定义食物数据结构无效')
+    const foods = aggregate.foods.map((food) => assertSupportedSchema(food, `${STORAGE_KEYS.foods}.${food.id}`))
+    return includeDeleted ? foods : foods.filter((food) => !food.deletedAt)
+  }
+
+  async saveCustomFood(food: CustomFood): Promise<void> {
+    const foods = await this.getCustomFoods(true)
+    const existingIndex = foods.findIndex((item) => item.id === food.id)
+    if (existingIndex >= 0) foods[existingIndex] = food
+    else foods.push(food)
+    const aggregate: CustomFoodsCollection = {
+      schemaVersion: food.schemaVersion,
+      foods,
+    }
+    await writeStorage(STORAGE_KEYS.foods, aggregate)
+  }
+
   async saveInitialSetup(bundle: InitialSetupBundle): Promise<void> {
     const writes = [
       { key: STORAGE_KEYS.profile, value: bundle.profile },
@@ -147,12 +198,14 @@ export class WxLocalRepository implements CarbyDayRepository {
       { key: STORAGE_KEYS.plan(bundle.plan.weekId), value: bundle.plan },
       { key: STORAGE_KEYS.meta, value: bundle.meta },
     ]
-    const snapshots = await Promise.all(writes.map(({ key }) => snapshotStorage(key)))
+    const dynamicKey = STORAGE_KEYS.dynamicPlan(bundle.plan.weekId)
+    const snapshots = await Promise.all([...writes.map(({ key }) => key), dynamicKey].map(snapshotStorage))
 
     try {
       for (const write of writes) {
         await writeStorage(write.key, write.value)
       }
+      await removeStorage(dynamicKey)
     } catch (error) {
       await Promise.allSettled(snapshots.map(restoreSnapshot))
       throw error

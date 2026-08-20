@@ -80,13 +80,9 @@
 
     <view wx:if="{{!undoVisible}}" class="add-action-bar"><view class="primary-button" hover-class="button-pressed" bindtap="openAddRecord" role="button" aria-label="添加饮食记录">＋ 添加饮食记录</view></view>
 
-    <view class="bottom-nav" role="navigation" aria-label="主导航">
-      <button class="nav-item active" aria-label="今日，当前页面"><text class="nav-icon">⌂</text><text>今日</text></button>
-      <button class="nav-item" data-label="计划" bindtap="onDeferredNav" aria-label="计划"><text class="nav-icon">▦</text><text>计划</text></button>
-      <button class="nav-item" data-label="历史" bindtap="onDeferredNav" aria-label="历史"><text class="nav-icon">◷</text><text>历史</text></button>
-      <button class="nav-item" data-label="我的" bindtap="onDeferredNav" aria-label="我的"><text class="nav-icon">◎</text><text>我的</text></button>
-    </view>
+    <app-nav current="today"></app-nav>
 
     <record-sheet id="recordSheet" bind:saved="onRecordSaved" bind:requestdelete="onSheetDelete"></record-sheet>
+    <adjust-plan-sheet id="adjustPlanSheet" bind:saved="onPlanAdjusted"></adjust-plan-sheet>
   </block>
 </view>

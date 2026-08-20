@@ -110,3 +110,27 @@ test('饮食记录按月聚合保存并可在仓储新实例中恢复', async ()
   assert.equal(september.length, 1)
   assert.equal(september[0].macros.carbGrams, 20)
 })
+
+test('动态计划使用独立存储键，写入后不覆盖基准计划', async () => {
+  installStorageMock()
+  const repository = new WxLocalRepository()
+  const setup = await completeInitialSetup(repository, DEFAULT_INPUT, new Date(2026, 7, 19, 9))
+  const dynamic = {
+    ...structuredClone(setup.plan),
+    id: 'dynamic_plan',
+    source: 'dynamic' as const,
+    versionNo: 2,
+    revision: 1,
+  }
+  await repository.saveDynamicPlan(dynamic)
+
+  const reopened = new WxLocalRepository()
+  const [baseline, savedDynamic] = await Promise.all([
+    reopened.getWeeklyPlan('2026-W34'),
+    reopened.getDynamicPlan('2026-W34'),
+  ])
+  assert.equal(baseline?.source, 'baseline')
+  assert.equal(baseline?.versionNo, 1)
+  assert.equal(savedDynamic?.source, 'dynamic')
+  assert.equal(savedDynamic?.versionNo, 2)
+})

@@ -1,0 +1,39 @@
+<view class="history-screen">
+  <view class="page-atmosphere" aria-hidden="true"></view>
+  <view wx:if="{{loading}}" class="page-feedback">正在整理历史记录…</view>
+  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button></view></view>
+
+  <block wx:else>
+    <view class="brand-row"><image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image><text class="brand-name">碳寻</text><text class="brand-divider">｜</text><text class="brand-en">CarbyDay</text></view>
+    <view class="page-heading"><view><text class="page-title">历史</text><text class="page-subtitle">实际完成与调整版本</text></view><view class="history-badge">最近两个月</view></view>
+    <view class="section-title"><text>每日实际记录</text><text>按日期倒序</text></view>
+
+    <view wx:if="{{hasData}}" class="history-card">
+      <view wx:for="{{days}}" wx:key="date" class="history-entry" data-index="{{item.index}}" bindtap="openDetail" role="button" aria-label="查看 {{item.dateLabel}} 饮食详情">
+        <view class="status-pill {{item.statusClass}}">{{item.status}}</view>
+        <view class="history-main"><text class="history-title">{{item.dateLabel}} · {{item.typeLabel}}</text><text class="history-copy">已记录 {{item.recordCount}} 条 · {{item.calories}} kcal · 碳水 {{item.carb}}g / {{item.carbTarget}}g</text></view>
+        <text class="entry-arrow">›</text>
+      </view>
+    </view>
+
+    <view wx:else class="empty-card"><view class="empty-orbit" aria-hidden="true"></view><text class="empty-title">还没有可回顾的记录</text><text class="empty-copy">在今日页完成第一条饮食记录后，这里会按日期保存当天的实际摄入与目标快照。</text></view>
+    <view class="snapshot-note"><text class="snapshot-label">历史快照</text><text>之后修改营养参数或食物，不会改写这里已经保存的目标和营养数据。</text></view>
+    <app-nav current="history"></app-nav>
+  </block>
+
+  <view wx:if="{{detailVisible}}" class="detail-layer">
+    <view class="detail-mask" bindtap="closeDetail" catchtouchmove="stopEvent"></view>
+    <view class="detail-panel" catchtap="stopEvent" role="dialog" aria-label="{{selected.dateLabel}}饮食详情">
+      <view class="sheet-handle"></view>
+      <view class="detail-header"><view><text class="detail-title">{{selected.dateLabel}} · {{selected.typeLabel}}</text><text class="detail-copy">{{selected.status}} · {{selected.recordCount}} 条记录 · {{selected.calories}} kcal</text></view></view>
+      <scroll-view class="detail-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view wx:if="{{selected.adjustmentCopy}}" class="adjustment-reason">{{selected.adjustmentCopy}}</view>
+        <view class="target-snapshot"><text class="snapshot-title">当天营养素</text><text class="target-summary">{{selected.macroSummary}}</text></view>
+        <view class="detail-section-title"><text>饮食记录</text><text>按时间倒序</text></view>
+        <view wx:if="{{selected.records.length}}" class="detail-records"><view wx:for="{{selected.records}}" wx:key="id" class="detail-record"><text class="detail-record-title">{{item.time}} · {{item.title}}</text><text class="detail-record-copy">{{item.detail}}</text></view></view>
+        <view wx:else class="detail-empty">当天还没有饮食记录</view>
+      </scroll-view>
+      <view class="detail-actions"><view class="detail-close" bindtap="closeDetail" role="button">关闭</view></view>
+    </view>
+  </view>
+</view>

@@ -1,7 +1,10 @@
 {
   "pages": [
-    "pages/onboarding/index",
-    "pages/today/index"
+    "pages/today/index",
+    "pages/plan/index",
+    "pages/history/index",
+    "pages/mine/index",
+    "pages/onboarding/index"
   ],
   "window": {
     "backgroundColor": "#F8FAF7",

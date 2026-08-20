@@ -1,0 +1,45 @@
+.app-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 38;
+  display: flex;
+  min-height: calc(126rpx + env(safe-area-inset-bottom));
+  padding: 16rpx 18rpx calc(14rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid rgba(220, 229, 220, 0.92);
+  background: rgba(248, 250, 247, 0.97);
+  -webkit-backdrop-filter: blur(28rpx);
+  backdrop-filter: blur(28rpx);
+}
+
+.app-nav-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 25%;
+  min-width: 0;
+  min-height: 86rpx;
+  padding: 0;
+  color: #8a948b;
+  background: transparent;
+  font-size: 22rpx;
+  line-height: 1;
+}
+
+.app-nav-item.active {
+  color: #20251f;
+  font-weight: 700;
+}
+
+.app-nav-icon {
+  margin-bottom: 10rpx;
+  font-size: 34rpx;
+  font-weight: 500;
+}
+
+.app-nav-icon.grid {
+  font-size: 31rpx;
+}

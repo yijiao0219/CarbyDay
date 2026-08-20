@@ -1,0 +1,71 @@
+<view wx:if="{{visible}}" class="adjust-layer">
+  <view class="adjust-mask" bindtap="requestClose" catchtouchmove="stopEvent" aria-hidden="true"></view>
+  <view class="adjust-panel {{step}}" catchtap="stopEvent" role="dialog" aria-label="调整今天计划">
+    <view class="sheet-handle" aria-hidden="true"></view>
+
+    <block wx:if="{{step === 'form'}}">
+      <view class="sheet-header">
+        <view><text class="eyebrow">PLAN ADJUSTMENT</text><text class="sheet-title">调整今天计划</text><text class="sheet-copy">当前为 {{currentTypeLabel}}。选择新的碳日并说明原因，确认前不会改变计划。</text></view>
+        <view class="header-close" bindtap="requestClose" role="button">关闭</view>
+      </view>
+      <view wx:if="{{loading}}" class="sheet-loading">正在读取本周计划…</view>
+      <scroll-view wx:else class="sheet-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="sheet-content">
+          <view class="field-title"><text>调整为</text><text>当前类型已过滤</text></view>
+          <view class="type-options">
+            <view wx:for="{{candidates}}" wx:key="type" class="type-option {{item.type}} {{selectedType === item.type ? 'selected' : ''}}" data-type="{{item.type}}" bindtap="selectType" role="button" aria-pressed="{{selectedType === item.type}}">
+              <text class="type-name">{{item.label}}</text><text class="type-note">{{item.note}}</text><view class="selection-mark">{{selectedType === item.type ? '✓' : ''}}</view>
+            </view>
+          </view>
+          <view class="reason-field">
+            <view class="field-title"><text>调整原因</text><text>{{reasonCount}} / 30</text></view>
+            <view class="reason-shell"><textarea value="{{reason}}" maxlength="30" auto-height="{{false}}" placeholder="例如：训练时间提前、临时聚餐、今天改为休息…" bindinput="onReasonInput" /></view>
+            <text class="field-help">只记录事实变化，不提供极端补偿或医疗建议。</text>
+          </view>
+          <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+        </view>
+      </scroll-view>
+      <view class="sheet-actions"><view class="sheet-action primary {{loading ? 'disabled' : ''}}" bindtap="showPreview" role="button">查看本周调整预览</view></view>
+    </block>
+
+    <block wx:else>
+      <view class="preview-header"><view class="back-button" bindtap="backToForm" role="button">‹ 返回修改</view><view><text class="eyebrow">BEFORE / AFTER</text><text class="sheet-title">确认调整影响</text></view><view class="version-badge">动态 V{{pendingVersion}}</view></view>
+      <scroll-view class="sheet-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="sheet-content preview-content">
+          <view wx:if="{{todayBefore && todayAfter}}" class="today-difference">
+            <view class="difference-side {{todayBefore.type}}"><text class="difference-caption">调整前</text><text class="difference-type">{{todayBefore.label}}</text><text class="difference-macros">{{todayBefore.macros}}</text><text class="difference-kcal">{{todayBefore.calories}} kcal</text></view>
+            <view class="difference-arrow">→</view>
+            <view class="difference-side {{todayAfter.type}}"><text class="difference-caption">调整后</text><text class="difference-type">{{todayAfter.label}}</text><text class="difference-macros">{{todayAfter.macros}}</text><text class="difference-kcal">{{todayAfter.calories}} kcal</text></view>
+          </view>
+
+          <view class="actual-safety"><text class="safety-title">实际记录保持不变</text><text>{{actualLine}}</text></view>
+
+          <view class="field-title strategy-heading"><text>选择调整策略</text><text>可切换比较</text></view>
+          <view class="strategy-list">
+            <view wx:for="{{strategies}}" wx:key="key" class="strategy-option {{strategy === item.key ? 'selected' : ''}}" data-strategy="{{item.key}}" bindtap="selectStrategy" role="button" aria-pressed="{{strategy === item.key}}">
+              <view class="strategy-radio"><view></view></view><view class="strategy-copy"><text>{{item.title}}</text><small>{{item.copy}}</small></view><text class="strategy-badge">{{item.badge}}</text>
+            </view>
+          </view>
+
+          <view wx:if="{{loading}}" class="preview-loading">正在重新计算差异…</view>
+          <block wx:elif="{{budget}}">
+            <view class="field-title budget-heading"><text>本周预算</text><text>蛋白质固定不变</text></view>
+            <view class="budget-card">
+              <view><text class="budget-label">碳水</text><text class="budget-value">{{budget.carbBefore}} → {{budget.carbAfter}}g</text><text class="budget-delta">{{budget.carbDelta}}</text></view>
+              <view><text class="budget-label">脂肪</text><text class="budget-value">{{budget.fatBefore}} → {{budget.fatAfter}}g</text><text class="budget-delta">{{budget.fatDelta}}</text></view>
+            </view>
+
+            <view class="field-title affected-heading"><text>受影响日期</text><text>{{affectedDays.length}} 天</text></view>
+            <view class="affected-list">
+              <view wx:for="{{affectedDays}}" wx:key="date" class="affected-day">
+                <text class="affected-date">{{item.date}}</text><view class="affected-change"><text>{{item.beforeType}}</text><b>→</b><text>{{item.afterType}}</text></view><text class="affected-macros">原 {{item.beforeMacros}}</text><text class="affected-macros after">新 {{item.afterMacros}}</text>
+              </view>
+            </view>
+          </block>
+          <view wx:if="{{previewError}}" class="form-error">{{previewError}}</view>
+        </view>
+      </scroll-view>
+      <view class="sheet-actions preview-actions"><view class="sheet-action primary {{(!todayAfter || loading || previewError || saving) ? 'disabled' : ''}}" bindtap="confirmAdjustment" role="button">{{saving ? '正在生成动态计划…' : '确认并生成动态计划'}}</view><text class="action-note">确认后生成新版本，教练基准计划仍会保留。</text></view>
+    </block>
+  </view>
+</view>

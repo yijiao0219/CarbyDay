@@ -22,6 +22,7 @@ export interface DistributionShares {
 }
 
 export interface MacroRules extends EntityMeta {
+  effectiveFrom: string
   carbGramsPerKg: number
   proteinGramsPerKg: number
   fatGramsPerKg: number
@@ -58,6 +59,17 @@ export interface FoodDefinition {
   name: string
   per100g: MacroValues
   source: 'preset' | 'custom'
+}
+
+export interface CustomFood extends EntityMeta {
+  name: string
+  per100g: MacroValues
+  source: 'custom'
+}
+
+export interface CustomFoodsCollection {
+  schemaVersion: number
+  foods: CustomFood[]
 }
 
 export interface FoodSnapshot {
@@ -97,12 +109,26 @@ export interface DayPlan {
   targets: MacroTargets
 }
 
+export type AdjustmentStrategy = 'redistribute' | 'swap' | 'today-only'
+
+export interface PlanAdjustment {
+  id: string
+  date: string
+  reason: string
+  strategy: AdjustmentStrategy
+  fromType: DayType
+  toType: DayType
+  affectedDates: string[]
+  createdAt: number
+}
+
 export interface WeeklyPlan extends EntityMeta {
   weekId: string
   source: 'baseline' | 'dynamic'
   versionNo: number
   status: 'active' | 'superseded'
   days: DayPlan[]
+  adjustment?: PlanAdjustment
 }
 
 export interface AppMeta {

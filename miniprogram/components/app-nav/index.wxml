@@ -1,0 +1,6 @@
+<view class="app-nav" role="navigation" aria-label="主导航">
+  <button class="app-nav-item {{current === 'today' ? 'active' : ''}}" data-page="today" bindtap="navigate" aria-label="今日{{current === 'today' ? '，当前页面' : ''}}"><text class="app-nav-icon">⌂</text><text>今日</text></button>
+  <button class="app-nav-item {{current === 'plan' ? 'active' : ''}}" data-page="plan" bindtap="navigate" aria-label="计划{{current === 'plan' ? '，当前页面' : ''}}"><text class="app-nav-icon grid">▦</text><text>计划</text></button>
+  <button class="app-nav-item {{current === 'history' ? 'active' : ''}}" data-page="history" bindtap="navigate" aria-label="历史{{current === 'history' ? '，当前页面' : ''}}"><text class="app-nav-icon">◷</text><text>历史</text></button>
+  <button class="app-nav-item {{current === 'mine' ? 'active' : ''}}" data-page="mine" bindtap="navigate" aria-label="我的{{current === 'mine' ? '，当前页面' : ''}}"><text class="app-nav-icon">◎</text><text>我的</text></button>
+</view>

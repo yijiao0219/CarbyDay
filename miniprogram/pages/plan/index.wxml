@@ -1,0 +1,61 @@
+<view class="plan-screen">
+  <view class="page-atmosphere" aria-hidden="true"></view>
+  <view wx:if="{{loading}}" class="page-feedback">正在读取本周计划…</view>
+  <view wx:elif="{{error}}" class="page-feedback error-state"><view><text>{{error}}</text><button class="secondary-button" bindtap="retry">重新读取</button></view></view>
+
+  <block wx:elif="{{hasPlan}}">
+    <view class="brand-row">
+      <image class="brand-logo" src="/assets/carbyday-logo-mark-v1.svg" mode="aspectFit" aria-hidden="true"></image>
+      <text class="brand-name">碳寻</text><text class="brand-divider">｜</text><text class="brand-en">CarbyDay</text>
+    </view>
+
+    <view class="page-heading">
+      <view><text class="page-title">本周计划</text><text class="page-subtitle">{{versionSubtitle}}</text></view>
+      <view class="week-badge">{{weekId}}</view>
+    </view>
+
+    <view class="version-tabs" role="tablist">
+      <view class="version-tab {{selectedVersion === 'baseline' ? 'active' : ''}}" bindtap="showBaseline" role="tab" aria-selected="{{selectedVersion === 'baseline'}}">教练计划</view>
+      <view class="version-tab {{selectedVersion === 'dynamic' ? 'active' : ''}}" bindtap="showDynamicInfo" role="tab" aria-selected="{{selectedVersion === 'dynamic'}}">动态计划 <text>{{dynamicVersionLabel}}</text></view>
+    </view>
+
+    <view class="week-strip" aria-label="本周七日计划">
+      <view wx:for="{{weekDays}}" wx:key="date" class="week-day {{item.dayType}} {{selectedIndex === item.index ? 'selected' : ''}} {{item.isAdjusted ? 'adjusted' : ''}}" data-index="{{item.index}}" bindtap="selectDay" role="button" aria-label="周{{item.weekdayLabel}}，{{item.typeLabel}}">
+        <text class="weekday-label">{{item.weekdayLabel}}</text>
+        <text class="day-type-label">{{item.typeLabel}}</text>
+        <text class="day-date">{{item.isToday ? '今天' : item.dateLabel + '日'}}</text>
+      </view>
+    </view>
+
+    <view class="version-card">
+      <view class="version-card-head"><text>{{versionTitle}}</text><text class="lock-pill {{selectedVersion}}">{{versionBadge}}</text></view>
+      <text class="version-card-copy">{{versionCopy}}</text>
+    </view>
+
+    <view class="section-title"><text>每日营养目标</text><text>单位：g</text></view>
+    <view class="macro-matrix" aria-label="本周每日三大营养素目标">
+      <view class="matrix-label head">日期</view>
+      <view wx:for="{{weekDays}}" wx:key="date" class="matrix-head {{item.dayType}} {{item.isToday ? 'today' : ''}}">{{item.weekdayLabel}}</view>
+      <view class="matrix-label carb"><view class="matrix-dot"></view><text>碳水</text></view>
+      <view wx:for="{{weekDays}}" wx:key="date" class="matrix-value {{item.isToday ? 'today' : ''}}">{{item.carb}}</view>
+      <view class="matrix-label protein"><view class="matrix-dot"></view><text>蛋白</text></view>
+      <view wx:for="{{weekDays}}" wx:key="date" class="matrix-value {{item.isToday ? 'today' : ''}}">{{item.protein}}</view>
+      <view class="matrix-label fat"><view class="matrix-dot"></view><text>脂肪</text></view>
+      <view wx:for="{{weekDays}}" wx:key="date" class="matrix-value {{item.isToday ? 'today' : ''}}">{{item.fat}}</view>
+    </view>
+
+    <view class="section-title selected-title"><text>周{{selectedDay.weekdayLabel}} · 执行提示</text><text>{{selectedDay.calories}} kcal</text></view>
+    <view class="selected-card {{selectedDay.dayType}}">
+      <view class="selected-card-head"><text>{{selectedDay.typeLongLabel}}</text><text>{{selectedDay.dateLabel}} 日</text></view>
+      <text class="selected-note">{{selectedDay.typeNote}}</text>
+      <view class="selected-macros">
+        <view><text>{{selectedDay.carb}}g</text><small>碳水</small></view>
+        <view><text>{{selectedDay.protein}}g</text><small>蛋白质</small></view>
+        <view><text>{{selectedDay.fat}}g</text><small>脂肪</small></view>
+      </view>
+    </view>
+
+    <view class="stage-note">目标用于饮食记录与计划管理，不构成营养或医疗建议</view>
+    <app-nav current="plan"></app-nav>
+  </block>
+</view>

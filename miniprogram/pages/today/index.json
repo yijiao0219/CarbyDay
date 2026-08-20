@@ -1,6 +1,8 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
-    "record-sheet": "/components/record-sheet/index"
+    "app-nav": "/components/app-nav/index",
+    "record-sheet": "/components/record-sheet/index",
+    "adjust-plan-sheet": "/components/adjust-plan-sheet/index"
   }
 }

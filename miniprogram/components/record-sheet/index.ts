@@ -4,6 +4,7 @@ import {
 } from '../../application/food-record-service'
 import { loadTodayState } from '../../application/load-today'
 import { calculateCalories, calculateFoodPortion } from '../../domain/food-records'
+import { customFoodDefinition } from '../../domain/custom-foods'
 import type { FoodRecordDraftInput } from '../../domain/food-records'
 import { PRESET_FOODS } from '../../domain/preset-foods'
 import type { FoodDefinition, FoodRecord } from '../../types/domain'
@@ -91,6 +92,12 @@ function emptyPreview() {
   }
 }
 
+async function availableFoods(): Promise<FoodDefinition[]> {
+  const repository = getApp<IAppOption>().globalData.repository
+  const customFoods = await repository.getCustomFoods()
+  return [...PRESET_FOODS, ...customFoods.map(customFoodDefinition)]
+}
+
 Component({
   options: {
     styleIsolation: 'apply-shared',
@@ -126,9 +133,16 @@ Component({
   },
 
   methods: {
-    openNew(mode: EditorMode) {
+    async openNew(mode: EditorMode) {
       wx.disableAlertBeforeUnload()
-      const defaultFood = foodView(PRESET_FOODS[0])
+      let definitions = PRESET_FOODS
+      try {
+        definitions = await availableFoods()
+      } catch {
+        wx.showToast({ title: '自定义食物读取失败，已显示演示食物', icon: 'none' })
+      }
+      const foodViews = definitions.map(foodView)
+      const defaultFood = foodViews[0]
       this.setData({
         visible: true,
         saving: false,
@@ -140,8 +154,8 @@ Component({
         formError: '',
         manual: emptyManualForm(),
         manualErrors: emptyManualErrors(),
-        foods: PRESET_FOODS.map(foodView),
-        selectedFoodId: PRESET_FOODS[0].id,
+        foods: foodViews,
+        selectedFoodId: defaultFood.id,
         selectedFoodIndex: 0,
         selectedFoodName: defaultFood.name,
         selectedFoodMacroLine: defaultFood.macroLine,
@@ -154,8 +168,14 @@ Component({
       this.refreshPreview()
     },
 
-    openEdit(record: FoodRecord) {
+    async openEdit(record: FoodRecord) {
       wx.disableAlertBeforeUnload()
+      let definitions = PRESET_FOODS
+      try {
+        definitions = await availableFoods()
+      } catch {
+        wx.showToast({ title: '自定义食物读取失败，已保留记录快照', icon: 'none' })
+      }
       const base = {
         visible: true,
         saving: false,
@@ -178,11 +198,11 @@ Component({
             proteinGrams: String(record.macros.proteinGrams),
             fatGrams: String(record.macros.fatGrams),
           },
-          foods: PRESET_FOODS.map(foodView),
-          selectedFoodId: PRESET_FOODS[0].id,
+          foods: definitions.map(foodView),
+          selectedFoodId: definitions[0].id,
           selectedFoodIndex: 0,
-          selectedFoodName: PRESET_FOODS[0].name,
-          selectedFoodMacroLine: foodView(PRESET_FOODS[0]).macroLine,
+          selectedFoodName: definitions[0].name,
+          selectedFoodMacroLine: foodView(definitions[0]).macroLine,
           grams: '100',
         })
       } else {
@@ -197,9 +217,7 @@ Component({
           source: snapshot.source,
           per100g: snapshot.per100g,
         }
-        const foods = PRESET_FOODS.some((food) => food.id === snapshotFood.id)
-          ? PRESET_FOODS
-          : [snapshotFood, ...PRESET_FOODS]
+        const foods = [snapshotFood, ...definitions.filter((food) => food.id !== snapshotFood.id)]
         const foodViews = foods.map(foodView)
         const selectedFoodIndex = foodViews.findIndex((food) => food.id === snapshotFood.id)
         const selectedFood = foodViews[selectedFoodIndex]
